@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>S.2 English Revision Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --eye-bg: #e3f0e7;
+      --eye-card: #f6fbf8;
+      --eye-soft: #ebf5ee;
+      --eye-muted: #d9eadf;
+      --eye-border: #c9dfd1;
+      --eye-text: #1f3329;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: var(--eye-bg) !important;
+      color: var(--eye-text);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .eye-card { background-color: var(--eye-card); border: 1px solid var(--eye-border); }
+    .eye-soft { background-color: var(--eye-soft); border: 1px solid var(--eye-border); }
+    .eye-muted { background-color: var(--eye-muted); }
+    .btn-touch { min-height: 44px; touch-action: manipulation; }
+    .p1-input {
+      display: inline-block;
+      min-width: 110px;
+      padding: 2px 8px;
+      margin: 2px 3px;
+      border-radius: 8px;
+      border: 1.5px solid #6ee7b7;
+      background: #ffffff;
+      font-weight: 600;
+      color: #064e3b;
+    }
+    .p1-input:focus { outline: none; border-color: #047857; box-shadow: 0 0 0 2px rgba(4, 120, 87, 0.2); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-emerald-900 text-emerald-50 shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="text-2xl">📚</span>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg leading-tight">S.2 English Revision Portal</h1>
+          <p id="header-user-info" class="text-xs text-emerald-200 hidden"></p>
+        </div>
+      </div>
+      <button id="logout-btn" onclick="app.logout()" class="hidden btn-touch px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs sm:text-sm font-medium">
+        Switch User
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-emerald-950 text-emerald-50 text-sm shadow-lg"></div>
+
+  <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
+
+    <!-- LOGIN VIEW -->
+    <section id="view-login" class="max-w-md mx-auto mt-6 eye-card rounded-2xl p-6 shadow-sm space-y-5">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-teal-800 mb-1">TSWGSS · 2026-27 S.2 English</p>
+        <h2 class="text-xl font-bold text-emerald-950 mb-1">S.2 English Revision Portal</h2>
+        <p id="login-subtitle" class="text-sm text-emerald-800/80">Enter your Class and Class Number to start. No password needed.</p>
+      </div>
+
+      <!-- STUDENT PASSWORDLESS FORM (4 CLASSES: A, B, C, D) -->
+      <form id="student-login-form" onsubmit="app.handleStudentLogin(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium mb-1">Class</label>
+            <select id="stu-class" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base">
+              <option value="2A">2A</option>
+              <option value="2B">2B</option>
+              <option value="2C">2C</option>
+              <option value="2D">2D</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Class No.</label>
+            <input id="stu-no" type="number" min="1" max="45" required inputmode="numeric"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base"
+              placeholder="e.g. 1" />
+          </div>
+        </div>
+        <button type="submit" class="w-full btn-touch py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-base">
+          Start Revision →
+        </button>
+      </form>
+
+      <!-- TEACHER LOGIN FORM -->
+      <form id="teacher-login-form" onsubmit="app.handleTeacherLogin(event)" class="hidden space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Teacher Password</label>
+          <input id="teacher-password" type="password" required
+            class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-300 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            placeholder="Enter password" />
+        </div>
+        <button type="submit" class="w-full btn-touch py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold">
+          Sign In as Teacher
+        </button>
+      </form>
+
+      <p id="login-error" class="text-sm text-rose-700 font-medium hidden"></p>
+
+      <div class="pt-3 border-t border-emerald-200 text-center">
+        <button id="toggle-teacher-btn" type="button" onclick="app.toggleTeacherLogin()" class="text-xs font-semibold text-teal-800 hover:underline">
+          👩‍🏫 Teacher Login →
+        </button>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED APP -->
+    <section id="view-app" class="hidden space-y-5">
+
+      <!-- PAPER SELECTOR BUTTONS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button id="paper-btn-p1" onclick="app.selectPaper('p1')" class="btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold eye-card text-emerald-900 hover:bg-emerald-100 transition text-left">
+          Paper 1 G.E
+        </button>
+        <button id="paper-btn-p2" onclick="app.selectPaper('p2')" class="btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold eye-card text-emerald-900 hover:bg-emerald-100 transition text-left">
+          Paper 2 Writing
+        </button>
+        <button id="paper-btn-p3" onclick="app.selectPaper('p3')" class="btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm transition text-left">
+          Paper 3 Listening and Integrated Skills
+        </button>
+        <button id="paper-btn-p4" onclick="app.selectPaper('p4')" class="btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold eye-card text-emerald-900 hover:bg-emerald-100 transition text-left">
+          Paper 4 Speaking
+        </button>
+      </div>
+
+      <!-- =====================================================================
+           PAPER 1: G.E WORKSPACE
+           ===================================================================== -->
+      <div id="paper-p1-workspace" class="hidden space-y-5">
+        <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-teal-800">S.2 Half-yearly Exam · Paper I G.E</p>
+            <h2 class="text-lg sm:text-xl font-bold text-emerald-950">Paper 1 Revision Practice</h2>
+            <p class="text-xs sm:text-sm text-emerald-800">Section I Reading (50 marks): A blog entry · An article · A short story. Practise Sections II–IV below.</p>
+          </div>
+          <span id="p1-overall-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-200 text-emerald-950">0 / 8 sections done</span>
+        </div>
+
+        <div id="p1-section-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+        <div id="p1-runner" class="hidden eye-card rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+            <div>
+              <span id="p1-run-tag" class="text-xs font-bold uppercase tracking-wide text-teal-800"></span>
+              <h3 id="p1-run-title" class="text-lg font-bold text-emerald-950"></h3>
+            </div>
+            <button onclick="app.closeP1Runner()" class="btn-touch px-3 py-1.5 rounded-lg eye-muted text-xs font-bold">✕ Close</button>
+          </div>
+          <p id="p1-run-inst" class="text-sm text-emerald-900"></p>
+          <div id="p1-run-wordbank" class="hidden eye-soft rounded-xl p-3 flex flex-wrap gap-2 text-xs font-bold text-emerald-950"></div>
+          <div id="p1-run-body" class="text-sm sm:text-base leading-loose space-y-3"></div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-emerald-200">
+            <div id="p1-run-score" class="font-bold text-base text-teal-900"></div>
+            <div class="flex gap-2">
+              <button id="p1-btn-reset" onclick="app.resetP1Section()" class="hidden btn-touch px-4 py-2 rounded-xl eye-muted text-sm font-semibold">Try Again</button>
+              <button id="p1-btn-check" onclick="app.checkP1Section()" class="btn-touch px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Check Answers</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           PAPER 2: WRITING WORKSPACE (250 WORDS · EXPLICIT TEXT-TYPES)
+           ===================================================================== -->
+      <div id="paper-p2-workspace" class="hidden space-y-5">
+        <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-teal-800">S.2 Half-yearly Exam · Paper II Writing</p>
+            <h2 class="text-lg sm:text-xl font-bold text-emerald-950">Paper 2 Writing Practice (250 Words)</h2>
+            <p class="text-xs sm:text-sm text-emerald-800">Choose one of the three text-types below, plan with the checklist, and write about <strong>250 words</strong>.</p>
+          </div>
+          <span id="p2-overall-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-200 text-emerald-950">0 / 3 tasks submitted</span>
+        </div>
+
+        <!-- 3 Explicit Text-Type Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="p2-task-btn-0" onclick="app.selectP2Task(0)" class="btn-touch p-3.5 rounded-xl text-left font-bold text-sm bg-emerald-700 text-white">1. Presentation Script</button>
+          <button id="p2-task-btn-1" onclick="app.selectP2Task(1)" class="btn-touch p-3.5 rounded-xl text-left font-bold text-sm eye-card text-emerald-900">2. Informal Email</button>
+          <button id="p2-task-btn-2" onclick="app.selectP2Task(2)" class="btn-touch p-3.5 rounded-xl text-left font-bold text-sm eye-card text-emerald-900">3. Leaflet</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+          <!-- Left: Prompt, Checklist & Sentence Starters -->
+          <div class="lg:col-span-2 space-y-4">
+            <div id="p2-task-prompt" class="eye-card rounded-2xl p-5 space-y-3"></div>
+            <div class="eye-card rounded-2xl p-5 space-y-2.5">
+              <h4 class="font-bold text-sm text-emerald-950">✅ Language & Structure Checklist</h4>
+              <div id="p2-checklist" class="space-y-2 text-xs sm:text-sm text-emerald-900"></div>
+            </div>
+            <div class="eye-card rounded-2xl p-5 space-y-2.5">
+              <h4 class="font-bold text-sm text-emerald-950">💡 Useful Sentence Starters (Tap to Insert)</h4>
+              <div id="p2-starters" class="flex flex-col gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- Right: Writing Box -->
+          <div class="lg:col-span-3 eye-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-sm text-emerald-950">✍️ Your Writing (Target: 250 words)</h4>
+                <span id="p2-word-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold eye-muted text-emerald-950">0 / 250 words</span>
+              </div>
+              <textarea id="p2-editor" rows="16" oninput="app.onP2Input()"
+                class="w-full p-4 rounded-xl border border-emerald-300 bg-white text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                placeholder="Start writing here (aim for about 250 words)..."></textarea>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200">
+              <span id="p2-status-text" class="text-xs font-semibold text-teal-800"></span>
+              <div class="flex gap-2">
+                <button onclick="app.saveP2Writing(false)" class="btn-touch px-4 py-2 rounded-xl eye-muted hover:bg-emerald-200 text-xs sm:text-sm font-bold">Save Draft</button>
+                <button onclick="app.saveP2Writing(true)" class="btn-touch px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold">✓ Submit Writing</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           PAPER 3: LISTENING AND INTEGRATED SKILLS
+           ===================================================================== -->
+      <div id="paper-p3-workspace" class="space-y-5">
+        <div class="eye-muted p-1.5 rounded-xl flex flex-wrap gap-1.5">
+          <button id="tab-practice" onclick="app.switchTab('practice')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white">✍️ Spelling Quiz</button>
+          <button id="tab-wordlist" onclick="app.switchTab('wordlist')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">📖 Study List</button>
+          <button id="tab-history" onclick="app.switchTab('history')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">📊 My Progress</button>
+          <button id="tab-teacher" onclick="app.switchTab('teacher')" class="hidden btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">👩‍🏫 Teacher Tracking</button>
+        </div>
+
+        <!-- TAB 1: SPELLING QUIZ -->
+        <div id="panel-practice" class="space-y-4">
+          <div id="quiz-selector" class="space-y-4">
+            <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p id="active-list-banner" class="text-xs font-bold uppercase tracking-wide text-teal-800"></p>
+                <h2 class="text-lg font-bold text-emerald-950">Choose a Spelling Set</h2>
+                <p class="text-xs sm:text-sm text-emerald-800">Words are shuffled into a new order every time you start.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-semibold text-emerald-900">Mode:</span>
+                <button id="sel-mode-practice" onclick="app.setMode('practice')" class="btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white">Practice</button>
+                <button id="sel-mode-exam" onclick="app.setMode('exam')" class="btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold eye-soft text-emerald-900">Exam (Max 2 Plays)</button>
+              </div>
+            </div>
+            <div id="sets-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+
+          <div id="quiz-runner" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button onclick="app.exitQuiz()" class="btn-touch px-3.5 py-2 rounded-xl eye-card hover:bg-emerald-100 text-sm font-semibold">← Back to Sets</button>
+              <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-emerald-900">
+                <span id="runner-set-name"></span>
+                <span class="px-2.5 py-1 rounded-full eye-muted" id="runner-progress">1 / 12</span>
+              </div>
+            </div>
+
+            <div class="eye-card rounded-2xl p-6 space-y-5 shadow-sm">
+              <div class="eye-soft rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                  <button onclick="app.speakCurrentWord()" class="btn-touch px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm flex items-center gap-2">🔊 Listen</button>
+                  <span id="runner-plays-left" class="text-xs font-bold text-amber-800 hidden"></span>
+                </div>
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="font-semibold">Speed:</span>
+                  <button onclick="app.setSpeed(0.75)" data-speed="0.75" class="speed-btn px-2.5 py-1 rounded-lg eye-card font-semibold">0.75x</button>
+                  <button onclick="app.setSpeed(0.9)" data-speed="0.9" class="speed-btn px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold">0.9x</button>
+                  <button onclick="app.setSpeed(1.0)" data-speed="1.0" class="speed-btn px-2.5 py-1 rounded-lg eye-card font-semibold">1.0x</button>
+                </div>
+              </div>
+
+              <div id="hint-area" class="flex items-center justify-between gap-2">
+                <button onclick="app.showHint()" class="text-xs font-semibold text-teal-800 underline">💡 Show Hint</button>
+                <span id="hint-text" class="text-sm font-mono tracking-widest text-emerald-900"></span>
+              </div>
+
+              <form onsubmit="app.checkCurrentAnswer(event)" class="space-y-3">
+                <input id="spelling-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                  class="w-full px-4 py-3.5 rounded-xl border-2 border-emerald-300 bg-white text-lg font-medium focus:outline-none focus:border-emerald-600"
+                  placeholder="Type the word or phrase here..." />
+                <div class="flex flex-wrap gap-2 justify-end">
+                  <button id="btn-check-word" type="submit" class="btn-touch px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm">Check Answer</button>
+                  <button id="btn-next-word" type="button" onclick="app.nextWord()" class="hidden btn-touch px-6 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm">Next →</button>
+                </div>
+              </form>
+
+              <div id="word-feedback" class="hidden p-4 rounded-xl text-sm font-semibold"></div>
+            </div>
+          </div>
+
+          <div id="quiz-summary" class="hidden eye-card rounded-2xl p-6 space-y-4 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-emerald-200 pb-4">
+              <div>
+                <h2 class="text-xl font-bold text-emerald-950">Revision Complete!</h2>
+                <p id="summary-score-text" class="text-base font-bold text-teal-800 mt-1"></p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="app.exitQuiz()" class="btn-touch px-4 py-2 rounded-xl eye-muted font-semibold text-sm">Back to Sets</button>
+                <button onclick="app.retryCurrentSet()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-700 text-white font-semibold text-sm">Try Again</button>
+              </div>
+            </div>
+            <div id="summary-review-list" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: STUDY LIST -->
+        <div id="panel-wordlist" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="study-list-heading" class="text-lg font-bold text-emerald-950">Study List</h2>
+            <input id="wordlist-search" oninput="app.renderWordlist()" type="text"
+              class="px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm w-full sm:w-64" placeholder="Search word..." />
+          </div>
+          <div id="wordlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- TAB 3: MY PROGRESS -->
+        <div id="panel-history" class="hidden space-y-4">
+          <h2 class="text-lg font-bold text-emerald-950">My Paper 3 Spelling Progress</h2>
+          <div id="my-weak-words-box" class="eye-card rounded-xl p-4 hidden">
+            <h3 class="text-sm font-bold text-rose-800 mb-2">Words to Revise Again</h3>
+            <div id="my-weak-words-tags" class="flex flex-wrap gap-2"></div>
+          </div>
+          <div id="my-history-list" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 4: TEACHER TRACKING (ALL 4 PAPERS) -->
+        <div id="panel-teacher" class="hidden space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-lg font-bold text-emerald-950">Teacher Dashboard (All 4 Papers)</h2>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="app.openListEditor()" class="btn-touch px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">+ New Listening List</button>
+              <button onclick="app.exportCsv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold">⬇ Export Paper 3 CSV</button>
+            </div>
+          </div>
+
+          <!-- Paper 1 Tracking -->
+          <div class="eye-card rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Paper 1 G.E Progress (8 Sections · 60 Marks)</h3>
+              <button onclick="app.exportP1Csv()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">⬇ Export Paper 1 CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="eye-muted text-emerald-950">
+                  <tr>
+                    <th class="p-2.5">Student</th>
+                    <th class="p-2.5">Sections Done</th>
+                    <th class="p-2.5">Total Best Marks</th>
+                    <th class="p-2.5">Percentage</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-p1-body" class="divide-y divide-emerald-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paper 2 Writing Tracking -->
+          <div class="eye-card rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Paper 2 Writing Progress (250 Words)</h3>
+              <button onclick="app.exportP2Csv()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">⬇ Export Paper 2 CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="eye-muted text-emerald-950">
+                  <tr>
+                    <th class="p-2.5">Student</th>
+                    <th class="p-2.5">1. Presentation Script</th>
+                    <th class="p-2.5">2. Informal Email</th>
+                    <th class="p-2.5">3. Leaflet</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-p2-body" class="divide-y divide-emerald-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paper 4 Speaking Tracking -->
+          <div class="eye-card rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-emerald-950">Paper 4 Speaking Progress</h3>
+              <button onclick="app.exportSpeakingCsv()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">⬇ Export Speaking CSV</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="eye-muted text-emerald-950">
+                  <tr>
+                    <th class="p-2.5">Student</th>
+                    <th class="p-2.5">Part A Vocab</th>
+                    <th class="p-2.5">Topic 1</th>
+                    <th class="p-2.5">Topic 2</th>
+                    <th class="p-2.5">Topic 3</th>
+                  </tr>
+                </thead>
+                <tbody id="teacher-speaking-body" class="divide-y divide-emerald-200"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Paper 3 Word Lists & Tracking -->
+          <div class="eye-card rounded-xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-emerald-950">Manage Paper 3 Listening Word Lists</h3>
+            <div id="teacher-wordlists" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div class="eye-card rounded-xl p-4 flex flex-wrap gap-3 items-end">
+            <div class="flex-1 min-w-[160px]">
+              <label class="block text-xs font-semibold mb-1">Filter Student ID / Class</label>
+              <input id="filter-student" oninput="app.renderTeacherDashboard()" type="text"
+                class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm" placeholder="e.g. 2A" />
+            </div>
+            <div class="flex-1 min-w-[180px]">
+              <label class="block text-xs font-semibold mb-1">Filter Paper 3 Set</label>
+              <select id="filter-set" onchange="app.renderTeacherDashboard()" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm"></select>
+            </div>
+          </div>
+
+          <div id="teacher-stats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <div class="eye-card rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-rose-900">Top Misspelled Words Across Class (Paper 3)</h3>
+            <div id="teacher-hardest-words" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+
+          <div class="eye-card rounded-xl overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="eye-muted text-emerald-950">
+                <tr>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">Set</th>
+                  <th class="p-3">Mode</th>
+                  <th class="p-3">Latest Score</th>
+                  <th class="p-3">Best Score</th>
+                  <th class="p-3">Attempts</th>
+                  <th class="p-3">Last Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body" class="divide-y divide-emerald-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           PAPER 4: SPEAKING WORKSPACE
+           ===================================================================== -->
+      <div id="paper-p4-workspace" class="hidden space-y-5">
+        <div class="eye-card rounded-2xl p-5 space-y-2 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wide text-teal-800">Half-yearly Examination 2026-2027 · Paper IV Speaking</p>
+              <h2 class="text-lg sm:text-xl font-bold text-emerald-950">S.2 English Speaking Revision Guide</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-200 text-emerald-950">📅 12th Jan 2027 · 10:30 a.m. – 1:00 p.m.</span>
+          </div>
+          <p class="text-xs sm:text-sm text-emerald-800">
+            <strong>Timing:</strong> 3 minutes preparation → <strong>Part A:</strong> 1 minute Individual Presentation (25 marks) → <strong>Part B:</strong> 4 minutes Group Interaction for a group of 3 (25 marks).
+          </p>
+        </div>
+
+        <div class="eye-muted p-1.5 rounded-xl flex flex-wrap gap-1.5">
+          <button id="p4-tab-partA" onclick="app.switchP4Tab('partA')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white">🎤 Part A: Individual Presentation</button>
+          <button id="p4-tab-partB" onclick="app.switchP4Tab('partB')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">💬 Part B: Group Interaction (3 Topics)</button>
+        </div>
+
+        <div id="p4-panel-partA" class="space-y-4">
+          <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-bold text-base text-emerald-950">Part A Practice Timer</h3>
+              <p class="text-xs text-emerald-800">Practise preparing in 3 minutes and speaking for 1 full minute.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="p4-timer-display" class="px-4 py-2 rounded-xl bg-emerald-950 text-emerald-50 font-mono text-xl font-bold min-w-[92px] text-center">01:00</span>
+              <button onclick="app.startSpeakingTimer(180, 'p4-timer-display')" class="btn-touch px-3 py-2 rounded-xl eye-muted hover:bg-emerald-200 text-xs font-bold">3m Prep</button>
+              <button onclick="app.startSpeakingTimer(60, 'p4-timer-display')" class="btn-touch px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">1m Speak</button>
+              <button onclick="app.stopSpeakingTimer()" class="btn-touch px-3 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">Stop</button>
+            </div>
+          </div>
+
+          <div class="eye-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-bold text-base text-emerald-950">Useful Vocabulary for Individual Presentation (25 Words)</h3>
+                <p class="text-xs text-emerald-800">Tap any word to hear pronunciation and mark it as practised.</p>
+              </div>
+              <span id="p4-vocab-counter" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900">0 / 25 practised</span>
+            </div>
+            <div id="p4-vocab-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div id="p4-panel-partB" class="hidden space-y-4">
+          <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1 max-w-xl">
+              <h3 class="font-bold text-base text-emerald-950">Part B Rules & 4-Minute Group Timer</h3>
+              <ul class="text-xs text-emerald-800 list-disc pl-4 space-y-0.5">
+                <li>Prepare <strong>all three</strong> topics at home on <strong>4" × 6" note cards</strong> and bring all three to the exam room.</li>
+                <li><strong>Writing the whole speech word for word is not allowed.</strong></li>
+              </ul>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="p4-partb-timer" class="px-4 py-2 rounded-xl bg-emerald-950 text-emerald-50 font-mono text-xl font-bold min-w-[92px] text-center">04:00</span>
+              <button onclick="app.startSpeakingTimer(240, 'p4-partb-timer')" class="btn-touch px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">Start 4m</button>
+              <button onclick="app.stopSpeakingTimer()" class="btn-touch px-3 py-2 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">Stop</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button id="p4-topic-btn-0" onclick="app.selectP4Topic(0)" class="btn-touch p-3 rounded-xl text-left font-bold text-sm bg-emerald-700 text-white">Topic 1: Walk or Cycle Week</button>
+            <button id="p4-topic-btn-1" onclick="app.selectP4Topic(1)" class="btn-touch p-3 rounded-xl text-left font-bold text-sm eye-card text-emerald-900">Topic 2: Community Care Drive</button>
+            <button id="p4-topic-btn-2" onclick="app.selectP4Topic(2)" class="btn-touch p-3 rounded-xl text-left font-bold text-sm eye-card text-emerald-900">Topic 3: Eco-Invention Competition</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div id="p4-topic-prompt" class="eye-card rounded-2xl p-5 space-y-3"></div>
+            <div class="eye-card rounded-2xl p-5 space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-sm text-emerald-950">🗂️ My 4" × 6" Note Card (Keywords Only)</h4>
+                  <span id="p4-word-count" class="text-xs font-semibold text-teal-800">0 words</span>
+                </div>
+                <textarea id="p4-notecard-text" rows="8" oninput="app.onNoteCardInput()"
+                  class="w-full p-3 rounded-xl border border-emerald-300 bg-white text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                  placeholder="- Point 1 keywords...&#10;- Point 2 keywords...&#10;- Point 3 keywords..."></textarea>
+                <p id="p4-script-warning" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 p-2 rounded-lg">
+                  ⚠️ Over 60 words! Keep it to short bullet points so you don't read word for word in the exam.
+                </p>
+              </div>
+              <div class="flex flex-wrap justify-end gap-2 pt-2">
+                <button onclick="app.saveNoteCard(false)" class="btn-touch px-4 py-2 rounded-xl eye-muted hover:bg-emerald-200 text-xs font-bold">Save Note Card</button>
+                <button onclick="app.saveNoteCard(true)" class="btn-touch px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold">✓ Save & Mark Practised</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="eye-card rounded-2xl p-5 space-y-3">
+            <h4 class="font-bold text-sm text-emerald-950">💡 Useful Group Interaction Phrases (Tap to Listen)</h4>
+            <div id="p4-phrases-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- TEACHER WORD LIST EDITOR MODAL -->
+  <div id="list-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="eye-card w-full max-w-lg rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-emerald-950">Create / Edit Paper 3 Word List</h3>
+        <button onclick="app.closeListEditor()" class="btn-touch px-3 py-1 rounded-lg eye-muted font-bold">✕</button>
+      </div>
+      <form onsubmit="app.saveWordList(event)" class="space-y-3">
+        <input type="hidden" id="edit-list-id" />
+        <div>
+          <label class="block text-xs font-semibold mb-1">List Title</label>
+          <input id="edit-list-title" required class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Words & Phrases (one per line)</label>
+          <textarea id="edit-list-words" rows="10" required class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm font-mono"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="app.closeListEditor()" class="btn-touch px-4 py-2 rounded-xl eye-muted text-sm font-semibold">Cancel</button>
+          <button type="submit" class="btn-touch px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Save List</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TEACHER READ STUDENT WRITING MODAL -->
+  <div id="read-writing-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
+    <div class="eye-card w-full max-w-xl rounded-2xl p-5 shadow-xl space-y-3 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
+        <h3 id="read-writing-title" class="text-base font-bold text-emerald-950">Student Writing</h3>
+        <button onclick="document.getElementById('read-writing-modal').classList.add('hidden')" class="btn-touch px-3 py-1 rounded-lg eye-muted font-bold">✕</button>
+      </div>
+      <div id="read-writing-body" class="p-4 rounded-xl bg-white border border-emerald-200 text-sm leading-relaxed whitespace-pre-wrap"></div>
+    </div>
+  </div>
+
+  <script>
+    const TEACHER_PW = "1234";
+
+    // =========================================================================
+    // PAPER 1 G.E DATA
+    // =========================================================================
+    const P1_SECTIONS = [
+      {
+        id: "vocab1", tag: "Section II · Vocab 1", title: "Unit 4 Sentences (5 marks)",
+        instruction: "Complete the sentences using words from the Unit 4 vocabulary list.",
+        items: [
+          { text: "1. The ___ was very helpful showing us around the city. He knew a lot.", ans: "tour guide|guide" },
+          { text: "2. We wanted to do some ___ after showering at the hotel.", ans: "sightseeing" },
+          { text: "3. We have booked our ___ in the city centre. It has a rooftop pool.", ans: "accommodation" },
+          { text: "4. We are going to have an ___ trip.", ans: "unforgettable|exciting|amazing|enjoyable" },
+          { text: "5. There are so many ___ to see in this city. I'm excited.", ans: "attractions|landmarks|sights" }
+        ]
+      },
+      {
+        id: "vocab2", tag: "Section II · Vocab 2", title: "Airport Passage (5 marks)",
+        instruction: "Complete the passage using the most appropriate words from the box. Each expression can be used ONCE only.",
+        wordBank: ["duty-free shops", "passport", "baggage reclaim", "time zone", "motion sickness", "check in", "take off", "travel agency"],
+        passage: "After his long flight finally landed in Tokyo, Marcus felt dizzy and nauseous from severe (1) ___ caused by the rough turbulence during the descent. The (2) ___ he booked the ticket with did not warn him about this. Once he stepped off the plane, he looked at his watch and realized he needed to adjust it by nine hours because he had crossed into a completely new (3) ___. Still feeling unsteady, he walked straight past the brightly lit (4) ___ without stopping to look at the tax-free electronics and souvenirs on display. Instead, he followed the overhead signs toward the (5) ___ area, where he stood beside a moving carousel waiting to collect his checked bag.",
+        answers: ["motion sickness", "travel agency", "time zone", "duty-free shops", "baggage reclaim"]
+      },
+      {
+        id: "usageA", tag: "Section III · Part A", title: "Conditionals Type 0 & 1 (8 marks)",
+        instruction: "Complete the Adopt-a-Pet tips using the correct form of the verbs in brackets.",
+        passage: "Mr. Lau: If you (1) ___ (walk) your dog every day, it (2) ___ (not get) bored at home.\n\nMiss Ho: Cats love to climb and play! If you (3) ___ (not have) a tall cat tree, your cat (4) ___ (jump) onto your bookshelves instead.\n\nMr. Fong: Goldfish are great first pets for busy students. I (5) ___ (choose) a goldfish if I (6) ___ (want) a pet that is easy to care for.\n\nMiss Ho: Also, if you (7) ___ (bring) your student ID card this weekend, you (8) ___ (get) a free bag of pet food.",
+        answers: ["walk", "will not get|won't get|does not get|doesn't get", "do not have|don't have", "will jump", "will choose", "want", "bring", "will get"]
+      },
+      {
+        id: "usageB", tag: "Section III · Part B", title: "Simple Past & Present Perfect (11 marks)",
+        instruction: "Fill in the blanks with either the Simple Past Tense or the Present Perfect Tense.",
+        passage: "Nathan (1) ___ (start) training with the national youth team last September. Since September, he (2) ___ (break) three junior swimming records in butterfly and freestyle races. His new coach (3) ___ (change) his daily diet four months ago. Nathan (4) ___ (already / improve) his swimming speed, which is now faster than ever. He is still practicing his turns in the pool, so he (5) ___ (not / master) the new diving technique yet. In fact, his coach (6) ___ (just / show) him a training video a few minutes ago! Luckily, Nathan's new swimsuit (7) ___ (arrive) last week. He (8) ___ (wear) it in practice for five days now and says it feels very light. His teammates (9) ___ (celebrate) his birthday with him at the pool three weeks ago. Everything is going smoothly. He (10) ___ (win) his first city trophy when he was only twelve years old. Nathan (11) ___ (swim) thousands of laps over the past few months to get ready for the big race.",
+        answers: ["started", "has broken", "changed", "has already improved", "has not mastered|hasn't mastered", "has just shown|just showed|showed", "arrived", "has worn|has been wearing", "celebrated", "won", "has swum"]
+      },
+      {
+        id: "usageC", tag: "Section III · Part C", title: "Adverbs of Sequence (5 marks)",
+        instruction: "Fill in the blanks with the sequence words in the box. Each word/phrase can be used ONCE only.",
+        wordBank: ["finally", "first", "after that", "next", "then"],
+        passage: "To wrap a gift box neatly, follow these easy steps. (1) ___, cut a piece of wrapping paper that is big enough to cover the whole box. (2) ___, place the gift box upside down in the middle of the paper. (3) ___, fold the two long sides of the paper over the box and stick them down with tape. (4) ___, fold the ends neatly into triangles and tape them tightly against the sides. (5) ___, tie a colourful ribbon around the box and stick a name card on top!",
+        answers: ["first", "next|then|after that", "then|next|after that", "after that|then|next", "finally"]
+      },
+      {
+        id: "usageD", tag: "Section III · Part D", title: "Timetables & Schedules (8 marks)",
+        instruction: "Fill in the blanks using the tense specifically for talking about timetables and schedules (Simple Present Tense).",
+        passage: "The morning fast ferry leaves Central Pier No. 5 every day at 8:00 a.m. Passengers (1) ___ (board) the boat ten minutes before departure. First, the crew members (2) ___ (check) everyone's tickets at the gate. After that, the captain (3) ___ (start) the engines, and the ferry (4) ___ (sail) out of the harbour. At 8:20 a.m., the snack bar on the lower deck (5) ___ (open) for hungry travellers. Finally, the boat (6) ___ (reach) Cheung Chau Pier at 8:40 a.m. sharp. Five minutes later, all the passengers (7) ___ (step) onto the island. The return ferry (8) ___ (depart) for Central at nine o'clock.",
+        answers: ["board", "check", "starts", "sails", "opens", "reaches", "step", "departs"]
+      },
+      {
+        id: "usageE", tag: "Section III · Part E", title: "Future Plans (8 marks)",
+        instruction: "Complete the dialogue using the tense specifically for fixed future plans and arrangements (Present Continuous Tense).",
+        passage: "Sam: Oh, cool! What colour (1) ___ (you / use)?\nLily: Well, we (2) ___ (buy) light blue paint from the hardware shop tomorrow afternoon. My mum (3) ___ (help) us move the furniture on Friday night, and my uncle (4) ___ (bring) over some extra brushes on Saturday. What about you?\nSam: I (5) ___ (not / stay) at home this weekend because my school basketball team (6) ___ (play) in a tournament!\nLily: Good luck! Who (7) ___ (you / face) in the first round?\nSam: We play against St. Paul's School at 10:00 a.m. After the game, my teammates (8) ___ (eat) at a burger restaurant, and we are watching a movie together at night.",
+        answers: ["are you using", "are buying|'re buying", "is helping|'s helping", "is bringing|'s bringing", "am not staying|'m not staying", "is playing|'s playing", "are you facing", "are eating|'re eating"]
+      },
+      {
+        id: "proofread", tag: "Part IV · Challenging", title: "Proofreading (10 marks)",
+        instruction: "Find the mistake in each line and type the CORRECT word(s) in the box.",
+        items: [
+          { text: "1. Last summer, my family and I desided to take a road trip across the country. → ___", ans: "decided" },
+          { text: "2. We packed our bags carefully because we didn't want to carry much heavy suitcases. → ___", ans: "many" },
+          { text: "3. My brother and sister was very excited to visit the national parks along the route. → ___", ans: "were" },
+          { text: "4. Our old minivan is more slow than a modern sports car, so the drive took days. → ___", ans: "slower" },
+          { text: "5. However, the mountain scenery looked prettier then any postcard we had ever seen. → ___", ans: "than" },
+          { text: "6. Every morning, travelers pack a small backpack with water and snacks. → ___", ans: "packed" },
+          { text: "7. We noticed that there were less tourists at the canyon than we had expected. → ___", ans: "fewer" },
+          { text: "8. Out of all the places we visited, Yellowstone was the most big park of them all. → ___", ans: "biggest" },
+          { text: "9. By the end of the trip, everyone was definately ready to sleep in their own beds. → ___", ans: "definitely" },
+          { text: "10. Still, we all agreed it was the bestest vacation our family had ever taken together. → ___", ans: "best" }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // PAPER 2 WRITING DATA (250 WORDS · EXPLICIT TEXT-TYPES)
+    // =========================================================================
+    const P2_TASKS = [
+      {
+        id: "w1",
+        textType: "Presentation Script",
+        title: "1. Presentation Script — Managing Exam Stress (250 words)",
+        prompt: "Write a presentation script of about 250 words on how Hong Kong teenagers can manage exam stress. Start with a greeting and an engaging question, describe the common problems students face, explain how stress affects health, and suggest three practical ways to stay calm and healthy during exam week.",
+        checklist: [
+          "Greet the audience and start with an engaging hook question",
+          "Describe the problem with clear facts or examples",
+          "Explain how stress and physical health are connected (use 'If...')",
+          "Give 3 clear solutions using Firstly, Secondly, and Finally + reasons",
+          "End with a polite presentation closing ('That's the end of my presentation. Thank you!')",
+          "Aim for about 250 words"
+        ],
+        starters: [
+          "Good morning everyone. Have you ever felt stressed before an exam?",
+          "Stress and physical health are closely related. If you...",
+          "Let's look at three ways to manage exam stress. Firstly,...",
+          "Secondly,... Finally,... I hope the above suggestions will be useful for you. That's the end of my presentation. Thank you!"
+        ]
+      },
+      {
+        id: "w2",
+        textType: "Informal Email",
+        title: "2. Informal Email — An Exciting Upcoming Trip (250 words)",
+        prompt: "Write an informal email of about 250 words to your cousin to share your family's 3-day trip to Taipei next month. Include a Subject line, greeting, who is going, flight and hotel details, your day-by-day sightseeing itinerary, a fun weekend activity, and a friendly sign-off.",
+        checklist: [
+          "Include To, Subject, a friendly greeting (e.g. Hi Tom!), and sign-off",
+          "State who is going, where you are going, and when",
+          "Use Simple Present Tense for flight/tour schedules (e.g. leaves, arrives)",
+          "Use Present Continuous Tense for planned activities (e.g. are visiting, are shopping)",
+          "Use sequence words (First, Then, After that, Finally)",
+          "Aim for about 250 words"
+        ],
+        starters: [
+          "Subject: Exciting Taipei holiday plans!\nHi Tom,\nGuess what? My family and I are going to Taipei next month!",
+          "Our flight leaves at 9:00 a.m. and we return three days later.",
+          "First, we are visiting... Then, we are trying...",
+          "After that, we are shopping at the night market. Write soon!"
+        ]
+      },
+      {
+        id: "w3",
+        textType: "Leaflet",
+        title: "3. Leaflet — Tin Shui Wai Eco-Hub (250 words)",
+        prompt: "Write a leaflet of about 250 words to promote a brand-new Eco-Hub opening in Tin Shui Wai. Include an eye-catching headline, clear subheadings (e.g. Shopping, Dining, Entertainment, Promotions), comparative and superlative adjectives, a membership offer, and a strong closing invitation.",
+        checklist: [
+          "Open with a welcoming, eye-catching leaflet headline",
+          "Organize features under short, clear subheadings (Shopping, Dining, Entertainment, Promotions)",
+          "Use comparative & superlative adjectives (e.g. biggest, most exciting, more comfortable)",
+          "Include a special offer or reason to become a member",
+          "Finish with a strong invitation to visit today",
+          "Aim for about 250 words"
+        ],
+        starters: [
+          "Welcome to Tin Shui Wai Eco-Hub — the most exciting green spot in Hong Kong!",
+          "Shopping: With over 50 eco-friendly shops to choose from, there is something for everyone.",
+          "Dining: Feeling hungry? Grab a healthy bite at...",
+          "Promotions: Become a member for special discounts! Come and visit us today!"
+        ]
+      }
+    ];
+
+    const DEFAULT_36_WORDS = [
+      "a balanced diet", "accommodation", "attraction", "bank transfer", "boarding passes", "boutique",
+      "bring their passports", "cash", "check-in desk", "cheque", "convenience store", "credit cards",
+      "drugstores", "duty-free shop", "electronics shop", "exercise regularly", "fat and sugar", "florists’",
+      "free delivery", "go to baggage reclaim", "hand luggage", "jet lag", "jewellery shop", "join a guided tour",
+      "land", "maintain personal hygiene", "motion sickness", "promotions", "self-service", "sightseeing",
+      "stopover", "take off", "temples", "time zone", "travel agency", "wear sunscreen"
+    ];
+
+    const P4_VOCAB = [
+      "vocabulary", "souvenirs", "author sharing", "landmarks", "managing",
+      "talents", "exam", "teamwork", "memories", "celebration",
+      "culture", "book swap", "benefits", "experience", "destination",
+      "activities", "competitions", "unforgettable", "creativity", "decorated",
+      "photography", "quiet environment", "healthy", "festive", "stress"
+    ];
+
+    const P4_TOPICS = [
+      {
+        id: "t1", title: "Topic 1: \"Walk or Cycle to School\" Week",
+        prompt: "Your class wants to organize a \"Walk or Cycle to School\" Week to reduce air pollution and encourage students to exercise. In your discussion, you may include:",
+        bullets: [
+          "why walking or cycling is better than taking cars or buses for short trips",
+          "safety rules students should follow on their way to school",
+          "how to encourage students who live far away to join e.g. getting off one stop early",
+          "anything else you think is important"
+        ]
+      },
+      {
+        id: "t2", title: "Topic 2: Community Care Drive",
+        prompt: "Your class wants to partner with a local charity to run a Community Care Drive to support elderly people or low-income families in the neighbourhood. In your discussion, you may include:",
+        bullets: [
+          "what daily items or gifts students can collect e.g. rice, canned food, warm scarves",
+          "how to promote the drive and collect donations at school",
+          "whether students should also visit the community centre or write greeting cards",
+          "anything else you think is important"
+        ]
+      },
+      {
+        id: "t3", title: "Topic 3: Eco-Invention Competition",
+        prompt: "Your school wants to organize an Eco-Invention Competition where students build useful everyday items out of recycled materials. In your discussion, you may include:",
+        bullets: [
+          "what recycled materials students can use e.g. cardboard boxes, plastic bottles, old clothes",
+          "what kinds of useful items or gadgets students could create",
+          "how the school should judge the inventions and reward the winners",
+          "anything else you think is important"
+        ]
+      }
+    ];
+
+    const P4_PHRASES = [
+      "Let's get started. Today we are going to discuss...",
+      "That's a great point! In addition, we could...",
+      "I agree with you, because...",
+      "What do you think about this idea?",
+      "Could we also consider...",
+      "To sum up, we have decided to..."
+    ];
+
+    const STORAGE_KEY = "tswgss_s2_revision_portal_v8";
+
+    function loadDb() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+      const seed = {
+        activeListId: "s2_paper3_2026",
+        wordLists: {
+          s2_paper3_2026: { id: "s2_paper3_2026", title: "2026-27 S.2 Paper 3 Revision Guide", words: DEFAULT_36_WORDS }
+        },
+        students: {
+          "2A01": {
+            label: "2A01",
+            p1: { vocab2: { best: 5, total: 5 }, usageD: { best: 7, total: 8 } },
+            p2: {},
+            missedWords: { "accommodation": 2, "boutique": 1, "florists’": 2 },
+            sets: { part1: { setTitle: "Part 1 (No. 1–12)", lastScore: 10, total: 12, lastPct: 83, bestPct: 83, attempts: 2, lastMode: "practice", updatedAtStr: "Sample record" } },
+            speaking: { practisedVocab: ["souvenirs", "teamwork", "unforgettable"], notes: { t1: "- Less air pollution\n- Wear helmet" }, practisedTopics: { t1: true } }
+          },
+          "2B02": {
+            label: "2B02",
+            p1: { vocab1: { best: 4, total: 5 }, proofread: { best: 8, total: 10 } },
+            p2: {},
+            missedWords: { "accommodation": 1, "jewellery shop": 2 },
+            sets: { part1: { setTitle: "Part 1 (No. 1–12)", lastScore: 11, total: 12, lastPct: 92, bestPct: 92, attempts: 1, lastMode: "exam", updatedAtStr: "Sample record" } },
+            speaking: { practisedVocab: ["culture", "festive", "creativity"], notes: { t2: "- Rice, canned food" }, practisedTopics: { t2: true } }
+          }
+        }
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveDb(dbObj) { localStorage.setItem(STORAGE_KEY, JSON.stringify(dbObj)); }
+    function escapeHtml(str = "") { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    function normalizeAns(str = "") { return str.trim().toLowerCase().replace(/[\u2018\u2019\u2032]/g, "'").replace(/\s+/g, " "); }
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
+      return copy;
+    }
+
+    function buildWavDataUrl(notes, sampleRate = 22050) {
+      const totalSec = Math.max(...notes.map(n => n.startSec + n.durSec)) + 0.05;
+      const numSamples = Math.floor(sampleRate * totalSec);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, "RIFF"); view.setUint32(4, 36 + numSamples * 2, true); writeStr(8, "WAVE");
+      writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+      writeStr(36, "data"); view.setUint32(40, numSamples * 2, true);
+      for (let i = 0; i < numSamples; i++) {
+        const tSec = i / sampleRate;
+        let sample = 0;
+        for (const n of notes) {
+          if (tSec >= n.startSec && tSec <= n.startSec + n.durSec) {
+            const local = tSec - n.startSec;
+            const env = Math.min(1, local / 0.01) * Math.max(0, 1 - local / n.durSec);
+            sample += Math.sin(2 * Math.PI * n.freq * local) * env * (n.vol || 0.35);
+          }
+        }
+        view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, sample)) * 0x7fff, true);
+      }
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return "data:audio/wav;base64," + btoa(bin);
+    }
+
+    const chimeAudio = new Audio(buildWavDataUrl([
+      { freq: 523.25, startSec: 0, durSec: 0.14, vol: 0.3 },
+      { freq: 659.25, startSec: 0.14, durSec: 0.18, vol: 0.35 }
+    ]));
+    chimeAudio.playsInline = true;
+    let chimeUnlocked = false;
+    function unlockChime() {
+      if (chimeUnlocked) return;
+      chimeUnlocked = true;
+      chimeAudio.muted = true;
+      chimeAudio.play().then(() => { chimeAudio.pause(); chimeAudio.currentTime = 0; chimeAudio.muted = false; }).catch(() => {});
+    }
+
+    const state = {
+      userId: null, isTeacher: false, showingTeacherLogin: false,
+      activePaper: "p3", activeP1Id: null, p2TaskIdx: 0, p4TopicIdx: 0, timerInterval: null,
+      mode: "practice", speed: 0.9, db: loadDb(),
+      activeSet: null, queue: [], index: 0, playsUsed: 0, checkedCurrent: false, results: []
+    };
+
+    function getActiveList() { return state.db.wordLists[state.db.activeListId] || Object.values(state.db.wordLists)[0]; }
+
+    function getDynamicSets() {
+      const list = getActiveList();
+      const words = (list?.words || []).map((term, i) => ({ no: i + 1, term }));
+      const sets = [];
+      if (words.length > 12) {
+        for (let i = 0; i < words.length; i += 12) {
+          const partNum = Math.floor(i / 12) + 1;
+          const slice = words.slice(i, i + 12);
+          sets.push({ id: `part${partNum}`, title: `Part ${partNum} (No. ${i + 1}–${i + slice.length})`, words: slice });
+        }
+      }
+      sets.push({ id: "all", title: `All ${words.length} Words (Shuffled)`, words });
+      return sets;
+    }
+
+    function getMyDoc() {
+      const d = state.db.students[state.userId] || { label: state.userId || "", p1: {}, p2: {}, sets: {}, missedWords: {} };
+      if (!d.p1) d.p1 = {};
+      if (!d.p2) d.p2 = {};
+      if (!d.speaking) d.speaking = { practisedVocab: [], notes: {}, practisedTopics: {} };
+      return d;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) { showToast("Speech not supported on this browser."); return; }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text.replace(/’/g, "'"));
+      utter.lang = "en-GB";
+      utter.rate = state.speed;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function enterApp(userId, isTeacher) {
+      state.userId = userId;
+      state.isTeacher = isTeacher;
+      state.db = loadDb();
+
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-app").classList.remove("hidden");
+      document.getElementById("logout-btn").classList.remove("hidden");
+      const info = document.getElementById("header-user-info");
+      info.textContent = isTeacher ? "TEACHER" : `Student: ${userId}`;
+      info.classList.remove("hidden");
+      document.getElementById("tab-teacher").classList.toggle("hidden", !isTeacher);
+
+      populateSetFilter();
+      renderP1Grid();
+      app.selectP2Task(0);
+      renderSetsGrid();
+      renderWordlist();
+      renderMyProgress();
+      renderP4Vocab();
+      renderP4Phrases();
+      app.selectP4Topic(0);
+      if (isTeacher) {
+        renderTeacherDashboard();
+        app.selectPaper("p3");
+        app.switchTab("teacher");
+      } else {
+        app.selectPaper("p1");
+      }
+    }
+
+    function renderP1Grid() {
+      const myP1 = getMyDoc().p1 || {};
+      document.getElementById("p1-overall-badge").textContent = `${Object.keys(myP1).length} / ${P1_SECTIONS.length} sections done`;
+      document.getElementById("p1-section-grid").innerHTML = P1_SECTIONS.map(sec => {
+        const rec = myP1[sec.id];
+        const badge = rec
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-200 text-emerald-900">Best: ${rec.best}/${rec.total}</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">Start</span>`;
+        return `
+          <button onclick="app.openP1Section('${sec.id}')" class="eye-card hover:bg-emerald-50 rounded-2xl p-4 text-left flex flex-col justify-between gap-2 transition shadow-sm">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-bold uppercase text-teal-800">${escapeHtml(sec.tag)}</span>
+              ${badge}
+            </div>
+            <h3 class="font-bold text-sm text-emerald-950">${escapeHtml(sec.title)}</h3>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderP2Badge() {
+      const myP2 = getMyDoc().p2 || {};
+      const subCount = Object.values(myP2).filter(r => r.submitted).length;
+      document.getElementById("p2-overall-badge").textContent = `${subCount} / ${P2_TASKS.length} tasks submitted`;
+    }
+
+    function renderP4Vocab() {
+      const myDoc = getMyDoc();
+      const practised = new Set(myDoc.speaking.practisedVocab || []);
+      document.getElementById("p4-vocab-counter").textContent = `${practised.size} / ${P4_VOCAB.length} practised`;
+      document.getElementById("p4-vocab-grid").innerHTML = P4_VOCAB.map(w => {
+        const done = practised.has(w);
+        return `
+          <button type="button" onclick="app.practiseP4Word('${escapeHtml(w).replace(/'/g, "\\'")}')"
+            class="btn-touch p-2.5 rounded-xl text-xs sm:text-sm font-semibold text-left flex items-center justify-between gap-1 transition ${done ? "bg-emerald-200 text-emerald-950 border border-emerald-400" : "eye-soft hover:bg-emerald-100 text-emerald-950"}">
+            <span class="truncate">${escapeHtml(w)}</span>
+            <span class="text-xs shrink-0">${done ? "✓" : "🔊"}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderP4Phrases() {
+      document.getElementById("p4-phrases-grid").innerHTML = P4_PHRASES.map(p => `
+        <button type="button" onclick="app.speakWordLiteral('${escapeHtml(p).replace(/'/g, "\\'")}')"
+          class="btn-touch p-3 rounded-xl eye-soft hover:bg-emerald-100 text-left text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
+          <span>"${escapeHtml(p)}"</span>
+          <span class="shrink-0">🔊</span>
+        </button>
+      `).join("");
+    }
+
+    function renderSetsGrid() {
+      const activeList = getActiveList();
+      document.getElementById("active-list-banner").textContent = `Active List: ${activeList.title}`;
+      const grid = document.getElementById("sets-grid");
+      const myDoc = getMyDoc();
+      const setsMap = myDoc.sets || {};
+      const missedList = Object.keys(myDoc.missedWords || {}).filter(w => myDoc.missedWords[w] > 0);
+      const sets = getDynamicSets();
+
+      let cards = sets.map(s => {
+        const rec = setsMap[s.id];
+        const badge = rec
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-200 text-emerald-900">Best: ${rec.bestPct}% (${rec.attempts}x)</span>`
+          : `<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">New</span>`;
+        return `
+          <div class="eye-card rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-teal-800">${s.words.length} terms</span>
+                ${badge}
+              </div>
+              <h3 class="font-bold text-base text-emerald-950">${escapeHtml(s.title)}</h3>
+            </div>
+            <button onclick="app.startSet('${s.id}')" class="btn-touch w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-semibold">Start</button>
+          </div>
+        `;
+      }).join("");
+
+      if (missedList.length) {
+        cards += `
+          <div class="eye-card rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-sm border-rose-300">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-rose-700">${missedList.length} terms</span>
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800">Focus</span>
+              </div>
+              <h3 class="font-bold text-base text-rose-950">My Weak Words</h3>
+              <p class="text-xs text-emerald-800 mt-1">Practice only the words you misspelled before.</p>
+            </div>
+            <button onclick="app.startSet('weak')" class="btn-touch w-full py-2 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-semibold">Start</button>
+          </div>
+        `;
+      }
+      grid.innerHTML = cards;
+    }
+
+    function renderWordlist() {
+      const activeList = getActiveList();
+      document.getElementById("study-list-heading").textContent = `${activeList.title} (${activeList.words.length} Terms)`;
+      const q = (document.getElementById("wordlist-search")?.value || "").trim().toLowerCase();
+      const filtered = activeList.words.map((term, i) => ({ no: i + 1, term })).filter(w => w.term.toLowerCase().includes(q));
+      document.getElementById("wordlist-grid").innerHTML = filtered.map(w => `
+        <div class="eye-card rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-teal-700 mr-1.5">#${w.no}</span>
+            <span class="font-semibold text-sm text-emerald-950">${escapeHtml(w.term)}</span>
+          </div>
+          <button onclick="app.speakWordLiteral('${escapeHtml(w.term).replace(/'/g, "\\'")}')" class="btn-touch px-3 py-1.5 rounded-lg eye-muted hover:bg-emerald-200 text-xs font-semibold">🔊</button>
+        </div>
+      `).join("");
+    }
+
+    function renderMyProgress() {
+      const myDoc = getMyDoc();
+      const weakWords = Object.entries(myDoc.missedWords || {}).filter(([, c]) => c > 0).sort((a, b) => b[1] - a[1]);
+      const weakBox = document.getElementById("my-weak-words-box");
+      if (weakWords.length) {
+        weakBox.classList.remove("hidden");
+        document.getElementById("my-weak-words-tags").innerHTML = weakWords.map(([term, count]) => `
+          <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 text-xs font-semibold">${escapeHtml(term)} (${count}x)</span>
+        `).join("");
+      } else { weakBox.classList.add("hidden"); }
+
+      const entries = Object.entries(myDoc.sets || {});
+      document.getElementById("my-history-list").innerHTML = entries.length ? entries.map(([id, rec]) => `
+        <div class="eye-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h4 class="font-bold text-sm text-emerald-950">${escapeHtml(rec.setTitle || id)}</h4>
+            <p class="text-xs text-emerald-800">Attempts: ${rec.attempts} · Mode: ${escapeHtml(rec.lastMode || "practice")}</p>
+          </div>
+          <div class="text-right">
+            <div class="text-sm font-bold text-emerald-800">Latest: ${rec.lastScore}/${rec.total} (${rec.lastPct}%)</div>
+            <div class="text-xs font-semibold text-teal-700">Best: ${rec.bestPct}%</div>
+          </div>
+        </div>
+      `).join("") : `<div class="eye-card rounded-xl p-6 text-center text-sm text-emerald-800">No completed spelling sets yet.</div>`;
+    }
+
+    function renderTeacherWordLists() {
+      const container = document.getElementById("teacher-wordlists");
+      const lists = Object.values(state.db.wordLists);
+      container.innerHTML = lists.map(l => {
+        const isActive = l.id === state.db.activeListId;
+        return `
+          <div class="eye-soft rounded-xl p-3.5 flex flex-col justify-between gap-3 ${isActive ? "ring-2 ring-emerald-600" : ""}">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <h4 class="font-bold text-sm text-emerald-950">${escapeHtml(l.title)}</h4>
+                <p class="text-xs text-emerald-800">${l.words.length} terms</p>
+              </div>
+              ${isActive ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-700 text-white">Active</span>` : ""}
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${!isActive ? `<button onclick="app.setActiveList('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Set as Active</button>` : ""}
+              <button onclick="app.openListEditor('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg eye-muted text-xs font-semibold">Edit Words</button>
+              ${lists.length > 1 ? `<button onclick="app.deleteWordList('${escapeHtml(l.id)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 text-xs font-semibold">Delete</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function populateSetFilter() {
+      const sel = document.getElementById("filter-set");
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = `<option value="">All Sets</option>` +
+        getDynamicSets().map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join("") +
+        `<option value="weak">My Weak Words</option>`;
+      sel.value = cur;
+    }
+
+    function getFilteredTeacherRows() {
+      const stuFilter = (document.getElementById("filter-student")?.value || "").trim().toLowerCase();
+      const setFilter = document.getElementById("filter-set")?.value || "";
+      const rows = [];
+      Object.entries(state.db.students || {}).forEach(([uid, d]) => {
+        const label = d.label || uid.toUpperCase();
+        if (stuFilter && !label.toLowerCase().includes(stuFilter)) return;
+        Object.entries(d.sets || {}).forEach(([setId, rec]) => {
+          if (setFilter && setId !== setFilter) return;
+          rows.push({
+            student: label, setTitle: rec.setTitle || setId, mode: rec.lastMode || "practice",
+            lastScore: `${rec.lastScore}/${rec.total} (${rec.lastPct}%)`, bestPct: rec.bestPct ?? 0,
+            attempts: rec.attempts ?? 1, updatedAt: rec.updatedAtStr || ""
+          });
+        });
+      });
+      return rows.sort((a, b) => a.student.localeCompare(b.student));
+    }
+
+    function renderTeacherDashboard() {
+      renderTeacherWordLists();
+      const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
+
+      // Paper 1 Table
+      document.getElementById("teacher-p1-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
+        const p1 = d.p1 || {};
+        const marks = Object.values(p1).reduce((s, r) => s + (r.best || 0), 0);
+        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${Object.keys(p1).length} / ${P1_SECTIONS.length}</td><td class="p-2.5 font-bold text-emerald-800">${marks} / 60</td><td class="p-2.5">${Math.round((marks / 60) * 100)}%</td></tr>`;
+      }).join("") : `<tr><td colspan="4" class="p-4 text-center text-emerald-800">—</td></tr>`;
+
+      // Paper 2 Writing Table
+      document.getElementById("teacher-p2-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
+        const p2 = d.p2 || {};
+        const cell = (wid) => {
+          const rec = p2[wid];
+          if (!rec || !rec.text) return `<span class="text-emerald-800/40">—</span>`;
+          const tag = rec.submitted ? `<span class="text-emerald-700 font-bold">✓ ${rec.words}w</span>` : `<span class="text-amber-700 font-semibold">Draft ${rec.words}w</span>`;
+          return `${tag} <button onclick="app.readStudentWriting('${escapeHtml(uid)}','${wid}')" class="ml-1 underline text-teal-800 text-xs font-semibold">Read</button>`;
+        };
+        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${cell("w1")}</td><td class="p-2.5">${cell("w2")}</td><td class="p-2.5">${cell("w3")}</td></tr>`;
+      }).join("") : `<tr><td colspan="4" class="p-4 text-center text-emerald-800">—</td></tr>`;
+
+      // Paper 4 Speaking Table
+      document.getElementById("teacher-speaking-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
+        const sp = d.speaking || { practisedVocab: [], notes: {}, practisedTopics: {} };
+        const topicCell = (tid) => sp.practisedTopics?.[tid]
+          ? `<span class="text-emerald-700 font-bold">✓ Practised</span>`
+          : ((sp.notes?.[tid] || "").trim() ? `<span class="text-amber-700 font-semibold">Drafted</span>` : `<span class="text-emerald-800/40">—</span>`);
+        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${(sp.practisedVocab || []).length} / ${P4_VOCAB.length}</td><td class="p-2.5">${topicCell("t1")}</td><td class="p-2.5">${topicCell("t2")}</td><td class="p-2.5">${topicCell("t3")}</td></tr>`;
+      }).join("") : `<tr><td colspan="5" class="p-4 text-center text-emerald-800">—</td></tr>`;
+
+      // Paper 3 Listening Table
+      const rows = getFilteredTeacherRows();
+      const uniqueStudents = new Set(rows.map(r => r.student)).size;
+      const avgBest = rows.length ? Math.round(rows.reduce((s, r) => s + r.bestPct, 0) / rows.length) : 0;
+
+      document.getElementById("teacher-stats").innerHTML = `
+        <div class="eye-card rounded-xl p-4"><div class="text-xs text-emerald-800">Active Students (Paper 3)</div><div class="text-2xl font-bold text-emerald-950">${uniqueStudents}</div></div>
+        <div class="eye-card rounded-xl p-4"><div class="text-xs text-emerald-800">Completed Sets</div><div class="text-2xl font-bold text-emerald-950">${rows.length}</div></div>
+        <div class="eye-card rounded-xl p-4 col-span-2 sm:col-span-1"><div class="text-xs text-emerald-800">Average Best Score</div><div class="text-2xl font-bold text-teal-800">${avgBest}%</div></div>
+      `;
+
+      const wordCounts = {};
+      Object.values(state.db.students || {}).forEach(d => {
+        Object.entries(d.missedWords || {}).forEach(([term, cnt]) => { if (cnt > 0) wordCounts[term] = (wordCounts[term] || 0) + cnt; });
+      });
+      const topHard = Object.entries(wordCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+      document.getElementById("teacher-hardest-words").innerHTML = topHard.length
+        ? topHard.map(([term, cnt]) => `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-semibold">${escapeHtml(term)} (${cnt})</span>`).join("")
+        : `<span class="text-emerald-800">—</span>`;
+
+      const tbody = document.getElementById("teacher-table-body");
+      tbody.innerHTML = rows.length ? rows.map(r => `
+        <tr class="hover:bg-emerald-50">
+          <td class="p-3 font-semibold">${escapeHtml(r.student)}</td>
+          <td class="p-3">${escapeHtml(r.setTitle)}</td>
+          <td class="p-3 text-xs uppercase">${escapeHtml(r.mode)}</td>
+          <td class="p-3">${escapeHtml(r.lastScore)}</td>
+          <td class="p-3 font-bold text-emerald-800">${r.bestPct}%</td>
+          <td class="p-3">${r.attempts}</td>
+          <td class="p-3 text-xs text-emerald-800">${escapeHtml(r.updatedAt)}</td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" class="p-6 text-center text-emerald-800 text-sm">—</td></tr>`;
+    }
+
+    function loadQuestionUI() {
+      state.playsUsed = 0;
+      state.checkedCurrent = false;
+      document.getElementById("runner-progress").textContent = `${state.index + 1} / ${state.queue.length}`;
+      document.getElementById("hint-area").classList.toggle("hidden", state.mode === "exam");
+      document.getElementById("hint-text").textContent = "";
+      const playsEl = document.getElementById("runner-plays-left");
+      playsEl.classList.toggle("hidden", state.mode !== "exam");
+      playsEl.textContent = "Plays left: 2";
+
+      const input = document.getElementById("spelling-input");
+      input.value = "";
+      input.disabled = false;
+      input.focus();
+
+      document.getElementById("word-feedback").classList.add("hidden");
+      document.getElementById("btn-check-word").classList.remove("hidden");
+      document.getElementById("btn-next-word").classList.add("hidden");
+      document.getElementById("btn-next-word").textContent = state.index === state.queue.length - 1 ? "View Results" : "Next →";
+      app.speakCurrentWord();
+    }
+
+    window.app = {
+      selectPaper(paperId) {
+        window.speechSynthesis?.cancel();
+        this.stopSpeakingTimer();
+        state.activePaper = paperId;
+        ["p1", "p2", "p3", "p4"].forEach(id => {
+          const btn = document.getElementById(`paper-btn-${id}`);
+          btn.className = id === paperId
+            ? "btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-800 text-white shadow-sm transition text-left"
+            : "btn-touch px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold eye-card text-emerald-900 hover:bg-emerald-100 transition text-left";
+        });
+        document.getElementById("paper-p1-workspace").classList.toggle("hidden", paperId !== "p1");
+        document.getElementById("paper-p2-workspace").classList.toggle("hidden", paperId !== "p2");
+        document.getElementById("paper-p3-workspace").classList.toggle("hidden", paperId !== "p3");
+        document.getElementById("paper-p4-workspace").classList.toggle("hidden", paperId !== "p4");
+      },
+
+      // --- PAPER 1 ACTIONS ---
+      openP1Section(secId) {
+        unlockChime();
+        const sec = P1_SECTIONS.find(s => s.id === secId);
+        if (!sec) return;
+        state.activeP1Id = secId;
+        document.getElementById("p1-run-tag").textContent = sec.tag;
+        document.getElementById("p1-run-title").textContent = sec.title;
+        document.getElementById("p1-run-inst").textContent = sec.instruction;
+        document.getElementById("p1-run-score").textContent = "";
+        document.getElementById("p1-btn-check").classList.remove("hidden");
+        document.getElementById("p1-btn-reset").classList.add("hidden");
+
+        const wb = document.getElementById("p1-run-wordbank");
+        if (sec.wordBank) {
+          wb.classList.remove("hidden");
+          wb.innerHTML = `<span class="text-teal-800 mr-1">Word Bank:</span>` +
+            sec.wordBank.map(w => `<span class="px-2.5 py-1 rounded-lg bg-white border border-emerald-200">${escapeHtml(w)}</span>`).join("");
+        } else { wb.classList.add("hidden"); }
+
+        const body = document.getElementById("p1-run-body");
+        if (sec.items) {
+          body.innerHTML = sec.items.map((it, idx) => {
+            const htmlLine = escapeHtml(it.text).replace("___",
+              `<input id="p1-in-${idx}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" class="p1-input" /> <span id="p1-fb-${idx}" class="text-xs font-bold"></span>`
+            );
+            return `<div class="p-2.5 rounded-xl eye-soft">${htmlLine}</div>`;
+          }).join("");
+        } else {
+          let blankIdx = 0;
+          const htmlPassage = escapeHtml(sec.passage).replace(/___/g, () => {
+            const i = blankIdx++;
+            return `<input id="p1-in-${i}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" class="p1-input" /><span id="p1-fb-${i}" class="text-xs font-bold ml-1"></span>`;
+          }).replace(/\n/g, "<br/>");
+          body.innerHTML = `<div class="p-4 rounded-xl eye-soft leading-loose">${htmlPassage}</div>`;
+        }
+        document.getElementById("p1-runner").classList.remove("hidden");
+        document.getElementById("p1-runner").scrollIntoView({ behavior: "smooth", block: "start" });
+      },
+
+      closeP1Runner() { document.getElementById("p1-runner").classList.add("hidden"); },
+      resetP1Section() { if (state.activeP1Id) this.openP1Section(state.activeP1Id); },
+
+      checkP1Section() {
+        unlockChime();
+        const sec = P1_SECTIONS.find(s => s.id === state.activeP1Id);
+        if (!sec) return;
+        const answers = sec.items ? sec.items.map(it => it.ans) : sec.answers;
+        let score = 0;
+        answers.forEach((ansStr, idx) => {
+          const inp = document.getElementById(`p1-in-${idx}`);
+          const fb = document.getElementById(`p1-fb-${idx}`);
+          const accepted = ansStr.split("|").map(normalizeAns);
+          const isRight = accepted.includes(normalizeAns(inp.value));
+          inp.disabled = true;
+          if (isRight) { score += 1; fb.className = "text-xs font-bold text-emerald-700 ml-1"; fb.textContent = "✓"; }
+          else { fb.className = "text-xs font-bold text-rose-700 ml-1"; fb.textContent = `✕ (${ansStr.split("|")[0]})`; }
+        });
+
+        const total = answers.length;
+        document.getElementById("p1-run-score").textContent = `Score: ${score} / ${total} (${Math.round((score / total) * 100)}%)`;
+        document.getElementById("p1-btn-check").classList.add("hidden");
+        document.getElementById("p1-btn-reset").classList.remove("hidden");
+        chimeAudio.currentTime = 0;
+        chimeAudio.play().catch(() => {});
+
+        if (!state.isTeacher) {
+          const myDoc = getMyDoc();
+          const prev = myDoc.p1[sec.id] || { best: 0, total };
+          myDoc.p1[sec.id] = { best: Math.max(prev.best, score), total };
+          state.db.students[state.userId] = myDoc;
+          saveDb(state.db);
+          renderP1Grid();
+        }
+        showToast("Paper 1 score saved!");
+      },
+
+      // --- PAPER 2 WRITING ACTIONS ---
+      selectP2Task(idx) {
+        state.p2TaskIdx = idx;
+        [0, 1, 2].forEach(i => {
+          const btn = document.getElementById(`p2-task-btn-${i}`);
+          btn.className = i === idx
+            ? "btn-touch p-3.5 rounded-xl text-left font-bold text-sm bg-emerald-700 text-white"
+            : "btn-touch p-3.5 rounded-xl text-left font-bold text-sm eye-card text-emerald-900 hover:bg-emerald-100";
+        });
+        const task = P2_TASKS[idx];
+        document.getElementById("p2-task-prompt").innerHTML = `
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-900">Text-type: ${escapeHtml(task.textType)}</span>
+          <h3 class="font-bold text-base text-emerald-950">${escapeHtml(task.title)}</h3>
+          <p class="text-sm text-emerald-900 leading-relaxed">${escapeHtml(task.prompt)}</p>
+        `;
+        document.getElementById("p2-checklist").innerHTML = task.checklist.map(item => `
+          <label class="flex items-start gap-2 cursor-pointer">
+            <input type="checkbox" class="mt-1 accent-emerald-700" />
+            <span>${escapeHtml(item)}</span>
+          </label>
+        `).join("");
+        document.getElementById("p2-starters").innerHTML = task.starters.map(s => `
+          <button type="button" onclick="app.insertP2Starter('${escapeHtml(s).replace(/'/g, "\\'").replace(/\n/g, "\\n")}')"
+            class="text-left text-xs p-2 rounded-lg eye-soft hover:bg-emerald-100 text-emerald-950 font-medium">
+            + "${escapeHtml(s)}"
+          </button>
+        `).join("");
+
+        const rec = (getMyDoc().p2 || {})[task.id];
+        document.getElementById("p2-editor").value = rec?.text || "";
+        document.getElementById("p2-status-text").textContent = rec?.submitted ? "✓ Submitted" : (rec?.text ? "Draft saved" : "");
+        this.onP2Input();
+        renderP2Badge();
+      },
+
+      insertP2Starter(text) {
+        const ed = document.getElementById("p2-editor");
+        ed.value = ed.value ? `${ed.value.trimEnd()}\n${text} ` : `${text} `;
+        ed.focus();
+        this.onP2Input();
+      },
+
+      onP2Input() {
+        const txt = document.getElementById("p2-editor").value.trim();
+        const words = txt ? txt.split(/\s+/).length : 0;
+        const badge = document.getElementById("p2-word-count");
+        badge.textContent = `${words} / 250 words`;
+        badge.className = words >= 220
+          ? "px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-200 text-emerald-950"
+          : "px-2.5 py-0.5 rounded-full text-xs font-bold eye-muted text-emerald-950";
+      },
+
+      saveP2Writing(submit) {
+        unlockChime();
+        const task = P2_TASKS[state.p2TaskIdx];
+        const text = document.getElementById("p2-editor").value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        if (!text) { showToast("Please write something first."); return; }
+        if (!state.isTeacher) {
+          const myDoc = getMyDoc();
+          myDoc.p2[task.id] = { text, words, submitted: submit || Boolean(myDoc.p2[task.id]?.submitted) };
+          state.db.students[state.userId] = myDoc;
+          saveDb(state.db);
+          renderP2Badge();
+        }
+        document.getElementById("p2-status-text").textContent = submit ? "✓ Submitted" : "Draft saved";
+        if (submit) { chimeAudio.currentTime = 0; chimeAudio.play().catch(() => {}); }
+        showToast(submit ? "Writing submitted!" : "Draft saved!");
+      },
+
+      readStudentWriting(uid, wid) {
+        const d = state.db.students[uid];
+        const rec = d?.p2?.[wid];
+        if (!rec) return;
+        const task = P2_TASKS.find(t => t.id === wid);
+        document.getElementById("read-writing-title").textContent = `${d.label || uid} — ${task ? task.textType : wid} (${rec.words} words)`;
+        document.getElementById("read-writing-body").textContent = rec.text;
+        document.getElementById("read-writing-modal").classList.remove("hidden");
+      },
+
+      // --- PAPER 4 SPEAKING ACTIONS ---
+      switchP4Tab(tab) {
+        this.stopSpeakingTimer();
+        ["partA", "partB"].forEach(k => {
+          const btn = document.getElementById(`p4-tab-${k}`);
+          const panel = document.getElementById(`p4-panel-${k}`);
+          const active = k === tab;
+          btn.className = active
+            ? "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white"
+            : "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900 hover:bg-emerald-200/60";
+          panel.classList.toggle("hidden", !active);
+        });
+      },
+
+      practiseP4Word(word) {
+        unlockChime();
+        speakText(word);
+        if (!state.isTeacher) {
+          const myDoc = getMyDoc();
+          const set = new Set(myDoc.speaking.practisedVocab || []);
+          set.add(word);
+          myDoc.speaking.practisedVocab = Array.from(set);
+          state.db.students[state.userId] = myDoc;
+          saveDb(state.db);
+          renderP4Vocab();
+        }
+      },
+
+      selectP4Topic(idx) {
+        state.p4TopicIdx = idx;
+        [0, 1, 2].forEach(i => {
+          const btn = document.getElementById(`p4-topic-btn-${i}`);
+          btn.className = i === idx
+            ? "btn-touch p-3 rounded-xl text-left font-bold text-sm bg-emerald-700 text-white"
+            : "btn-touch p-3 rounded-xl text-left font-bold text-sm eye-card text-emerald-900 hover:bg-emerald-100";
+        });
+        const topic = P4_TOPICS[idx];
+        document.getElementById("p4-topic-prompt").innerHTML = `
+          <h3 class="font-bold text-base text-emerald-950">${escapeHtml(topic.title)}</h3>
+          <p class="text-sm text-emerald-900 leading-relaxed">${escapeHtml(topic.prompt)}</p>
+          <ul class="list-disc pl-5 text-sm text-emerald-900 space-y-1.5">
+            ${topic.bullets.map(b => `<li>${escapeHtml(b)}</li>`).join("")}
+          </ul>
+        `;
+        document.getElementById("p4-notecard-text").value = getMyDoc().speaking.notes?.[topic.id] || "";
+        this.onNoteCardInput();
+      },
+
+      onNoteCardInput() {
+        const text = document.getElementById("p4-notecard-text").value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        document.getElementById("p4-word-count").textContent = `${words} words`;
+        document.getElementById("p4-script-warning").classList.toggle("hidden", words <= 60);
+      },
+
+      saveNoteCard(markPractised) {
+        unlockChime();
+        const topic = P4_TOPICS[state.p4TopicIdx];
+        const text = document.getElementById("p4-notecard-text").value.trim();
+        if (!state.isTeacher) {
+          const myDoc = getMyDoc();
+          myDoc.speaking.notes = { ...(myDoc.speaking.notes || {}), [topic.id]: text };
+          if (markPractised) myDoc.speaking.practisedTopics = { ...(myDoc.speaking.practisedTopics || {}), [topic.id]: true };
+          state.db.students[state.userId] = myDoc;
+          saveDb(state.db);
+        }
+        showToast(markPractised ? `${topic.title} marked as practised!` : "Note card saved!");
+      },
+
+      startSpeakingTimer(seconds, displayId) {
+        unlockChime();
+        this.stopSpeakingTimer();
+        let remaining = seconds;
+        const el = document.getElementById(displayId);
+        const update = () => { el.textContent = `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`; };
+        update();
+        state.timerInterval = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearInterval(state.timerInterval); state.timerInterval = null;
+            el.textContent = "00:00"; chimeAudio.currentTime = 0; chimeAudio.play().catch(() => {}); showToast("Time's up!");
+          } else { update(); }
+        }, 1000);
+      },
+
+      stopSpeakingTimer() { if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; } },
+
+      // --- LOGIN & NAVIGATION ---
+      toggleTeacherLogin() {
+        state.showingTeacherLogin = !state.showingTeacherLogin;
+        document.getElementById("student-login-form").classList.toggle("hidden", state.showingTeacherLogin);
+        document.getElementById("teacher-login-form").classList.toggle("hidden", !state.showingTeacherLogin);
+        document.getElementById("login-error").classList.add("hidden");
+        document.getElementById("login-subtitle").textContent = state.showingTeacherLogin
+          ? "Sign in to view class scores and manage word lists."
+          : "Enter your Class and Class Number to start. No password needed.";
+        document.getElementById("toggle-teacher-btn").textContent = state.showingTeacherLogin ? "← Back to Student Login" : "👩‍🏫 Teacher Login →";
+      },
+
+      handleStudentLogin(e) {
+        e.preventDefault();
+        unlockChime();
+        const cls = document.getElementById("stu-class").value.trim().toUpperCase();
+        const num = parseInt(document.getElementById("stu-no").value, 10);
+        const errEl = document.getElementById("login-error");
+        if (!cls || isNaN(num) || num < 1 || num > 45) {
+          errEl.textContent = "Please enter a valid Class Number (1–45).";
+          errEl.classList.remove("hidden");
+          return;
+        }
+        errEl.classList.add("hidden");
+        enterApp(`${cls}${String(num).padStart(2, "0")}`, false);
+      },
+
+      handleTeacherLogin(e) {
+        e.preventDefault();
+        unlockChime();
+        const pw = document.getElementById("teacher-password").value;
+        const errEl = document.getElementById("login-error");
+        if (pw !== TEACHER_PW) { errEl.textContent = "Incorrect password."; errEl.classList.remove("hidden"); return; }
+        errEl.classList.add("hidden");
+        enterApp("TEACHER", true);
+      },
+
+      logout() {
+        window.speechSynthesis?.cancel();
+        this.stopSpeakingTimer();
+        state.userId = null;
+        state.isTeacher = false;
+        document.getElementById("teacher-password").value = "";
+        document.getElementById("view-login").classList.remove("hidden");
+        document.getElementById("view-app").classList.add("hidden");
+        document.getElementById("logout-btn").classList.add("hidden");
+        document.getElementById("header-user-info").classList.add("hidden");
+      },
+
+      switchTab(tab) {
+        window.speechSynthesis?.cancel();
+        ["practice", "wordlist", "history", "teacher"].forEach(k => {
+          const btn = document.getElementById(`tab-${k}`);
+          const panel = document.getElementById(`panel-${k}`);
+          const active = k === tab;
+          if (btn) {
+            btn.className = active
+              ? "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white"
+              : "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900 hover:bg-emerald-200/60";
+            if (k === "teacher" && !state.isTeacher) btn.classList.add("hidden");
+          }
+          if (panel) panel.classList.toggle("hidden", !active);
+        });
+      },
+
+      setMode(mode) {
+        state.mode = mode;
+        document.getElementById("sel-mode-practice").className = mode === "practice"
+          ? "btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white"
+          : "btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold eye-soft text-emerald-900";
+        document.getElementById("sel-mode-exam").className = mode === "exam"
+          ? "btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-600 text-white"
+          : "btn-touch px-3 py-1.5 rounded-lg text-xs font-semibold eye-soft text-emerald-900";
+      },
+
+      setSpeed(rate) {
+        state.speed = rate;
+        document.querySelectorAll(".speed-btn").forEach(btn => {
+          const active = Number(btn.dataset.speed) === rate;
+          btn.className = active
+            ? "speed-btn px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-semibold"
+            : "speed-btn px-2.5 py-1 rounded-lg eye-card font-semibold";
+        });
+      },
+
+      speakWordLiteral(text) { unlockChime(); speakText(text); },
+
+      startSet(setId) {
+        unlockChime();
+        let setObj;
+        if (setId === "weak") {
+          const myDoc = getMyDoc();
+          const missed = Object.keys(myDoc.missedWords || {}).filter(w => myDoc.missedWords[w] > 0);
+          setObj = { id: "weak", title: "My Weak Words", words: missed.map((term, i) => ({ no: i + 1, term })) };
+        } else { setObj = getDynamicSets().find(s => s.id === setId); }
+        if (!setObj || !setObj.words.length) return;
+
+        state.activeSet = setObj;
+        state.queue = shuffleArray(setObj.words);
+        state.index = 0;
+        state.results = [];
+        document.getElementById("runner-set-name").textContent = setObj.title;
+        document.getElementById("quiz-selector").classList.add("hidden");
+        document.getElementById("quiz-summary").classList.add("hidden");
+        document.getElementById("quiz-runner").classList.remove("hidden");
+        loadQuestionUI();
+      },
+
+      exitQuiz() {
+        window.speechSynthesis?.cancel();
+        document.getElementById("quiz-runner").classList.add("hidden");
+        document.getElementById("quiz-summary").classList.add("hidden");
+        document.getElementById("quiz-selector").classList.remove("hidden");
+      },
+
+      retryCurrentSet() { if (state.activeSet) this.startSet(state.activeSet.id); },
+
+      speakCurrentWord() {
+        unlockChime();
+        if (state.mode === "exam" && state.playsUsed >= 2) { showToast("Exam Mode limit reached (2 plays)."); return; }
+        const item = state.queue[state.index];
+        if (!item) return;
+        speakText(item.term);
+        if (state.mode === "exam") {
+          state.playsUsed += 1;
+          document.getElementById("runner-plays-left").textContent = `Plays left: ${Math.max(0, 2 - state.playsUsed)}`;
+        }
+      },
+
+      showHint() {
+        const term = state.queue[state.index]?.term || "";
+        document.getElementById("hint-text").textContent = term.split(" ").map(w => w[0] + "_".repeat(Math.max(0, w.length - 1))).join("   ");
+      },
+
+      checkCurrentAnswer(e) {
+        e.preventDefault();
+        if (state.checkedCurrent) { this.nextWord(); return; }
+        const item = state.queue[state.index];
+        const typed = document.getElementById("spelling-input").value;
+        const isCorrect = normalizeAns(typed) === normalizeAns(item.term);
+
+        state.checkedCurrent = true;
+        state.results.push({ term: item.term, typed, isCorrect });
+        document.getElementById("spelling-input").disabled = true;
+        document.getElementById("btn-check-word").classList.add("hidden");
+        document.getElementById("btn-next-word").classList.remove("hidden");
+
+        const fb = document.getElementById("word-feedback");
+        fb.classList.remove("hidden");
+        if (state.mode === "exam") {
+          fb.className = "p-4 rounded-xl text-sm font-semibold eye-muted text-emerald-950";
+          fb.textContent = "Recorded. Click Next to continue.";
+        } else if (isCorrect) {
+          fb.className = "p-4 rounded-xl text-sm font-semibold bg-emerald-100 text-emerald-900";
+          fb.textContent = "✓ Correct!";
+        } else {
+          fb.className = "p-4 rounded-xl text-sm font-semibold bg-rose-100 text-rose-900";
+          fb.textContent = `✕ Correct spelling: ${item.term}`;
+        }
+      },
+
+      nextWord() {
+        if (state.index < state.queue.length - 1) { state.index += 1; loadQuestionUI(); return; }
+        window.speechSynthesis?.cancel();
+        chimeAudio.currentTime = 0;
+        chimeAudio.play().catch(() => {});
+
+        const score = state.results.filter(r => r.isCorrect).length;
+        const total = state.results.length;
+        const pct = Math.round((score / total) * 100);
+
+        document.getElementById("quiz-runner").classList.add("hidden");
+        document.getElementById("quiz-summary").classList.remove("hidden");
+        document.getElementById("summary-score-text").textContent = `${score} / ${total} (${pct}%)`;
+        document.getElementById("summary-review-list").innerHTML = state.results.map(r => `
+          <div class="p-3 rounded-xl flex flex-wrap items-center justify-between gap-2 text-sm ${r.isCorrect ? "bg-emerald-50 text-emerald-900" : "bg-rose-50 text-rose-900"}">
+            <span class="font-bold">${r.isCorrect ? "✓" : "✕"} ${escapeHtml(r.term)}</span>
+            ${!r.isCorrect ? `<span class="text-xs">You typed: <em>${escapeHtml(r.typed || "(blank)")}</em></span>` : ""}
+          </div>
+        `).join("");
+
+        const myDoc = getMyDoc();
+        const prevSet = (myDoc.sets || {})[state.activeSet.id] || {};
+        const missedWords = { ...(myDoc.missedWords || {}) };
+        state.results.forEach(r => {
+          if (!r.isCorrect) missedWords[r.term] = (missedWords[r.term] || 0) + 1;
+          else if (missedWords[r.term]) missedWords[r.term] = Math.max(0, missedWords[r.term] - 1);
+        });
+
+        if (!state.isTeacher) {
+          state.db.students[state.userId] = {
+            ...myDoc, label: state.userId, missedWords,
+            sets: {
+              ...(myDoc.sets || {}),
+              [state.activeSet.id]: {
+                setTitle: state.activeSet.title, lastScore: score, total, lastPct: pct,
+                bestPct: Math.max(prevSet.bestPct || 0, pct), attempts: (prevSet.attempts || 0) + 1,
+                lastMode: state.mode, updatedAtStr: new Date().toLocaleString()
+              }
+            }
+          };
+          saveDb(state.db);
+        }
+        renderSetsGrid();
+        renderMyProgress();
+        if (state.isTeacher) renderTeacherDashboard();
+        showToast("Score saved!");
+      },
+
+      openListEditor(listId = "") {
+        if (!state.isTeacher) return;
+        const existing = listId ? state.db.wordLists[listId] : null;
+        document.getElementById("edit-list-id").value = existing ? existing.id : "";
+        document.getElementById("edit-list-title").value = existing ? existing.title : "";
+        document.getElementById("edit-list-words").value = existing ? existing.words.join("\n") : "";
+        document.getElementById("list-modal").classList.remove("hidden");
+      },
+
+      closeListEditor() { document.getElementById("list-modal").classList.add("hidden"); },
+
+      saveWordList(e) {
+        e.preventDefault();
+        if (!state.isTeacher) return;
+        const id = document.getElementById("edit-list-id").value || `list_${Date.now()}`;
+        const title = document.getElementById("edit-list-title").value.trim();
+        const words = document.getElementById("edit-list-words").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        if (!words.length) return;
+        state.db.wordLists[id] = { id, title, words };
+        state.db.activeListId = id;
+        saveDb(state.db);
+        this.closeListEditor();
+        populateSetFilter();
+        renderSetsGrid();
+        renderWordlist();
+        renderTeacherDashboard();
+        showToast("Word list saved and set as active!");
+      },
+
+      setActiveList(listId) {
+        if (!state.isTeacher || !state.db.wordLists[listId]) return;
+        state.db.activeListId = listId;
+        saveDb(state.db);
+        populateSetFilter();
+        renderSetsGrid();
+        renderWordlist();
+        renderTeacherDashboard();
+        showToast("Active word list updated!");
+      },
+
+      deleteWordList(listId) {
+        if (!state.isTeacher || Object.keys(state.db.wordLists).length <= 1) return;
+        if (!confirm("Delete this word list?")) return;
+        delete state.db.wordLists[listId];
+        if (state.db.activeListId === listId) state.db.activeListId = Object.keys(state.db.wordLists)[0];
+        saveDb(state.db);
+        populateSetFilter();
+        renderSetsGrid();
+        renderWordlist();
+        renderTeacherDashboard();
+        showToast("Word list deleted.");
+      },
+
+      renderWordlist,
+      renderTeacherDashboard,
+
+      exportP1Csv() {
+        const header = ["Student", "Sections Done", "Total Best Marks (out of 60)", "Percentage (%)"];
+        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        const csvRows = stuEntries.map(([uid, d]) => {
+          const p1 = d.p1 || {};
+          const marks = Object.values(p1).reduce((s, r) => s + (r.best || 0), 0);
+          return [d.label || uid, Object.keys(p1).length, marks, Math.round((marks / 60) * 100)]
+            .map(v => `"${String(v).replaceAll('"', '""')}"`).join(",");
+        });
+        downloadCsv(`s2_paper1_ge_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(","), ...csvRows].join("\n"));
+      },
+
+      exportP2Csv() {
+        const header = ["Student", "Presentation Script Words", "Presentation Script Status", "Informal Email Words", "Informal Email Status", "Leaflet Words", "Leaflet Status"];
+        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        const csvRows = stuEntries.map(([uid, d]) => {
+          const p2 = d.p2 || {};
+          const info = (id) => [p2[id]?.words || 0, p2[id]?.submitted ? "Submitted" : (p2[id]?.text ? "Draft" : "Not Started")];
+          return [d.label || uid, ...info("w1"), ...info("w2"), ...info("w3")]
+            .map(v => `"${String(v).replaceAll('"', '""')}"`).join(",");
+        });
+        downloadCsv(`s2_paper2_writing_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(","), ...csvRows].join("\n"));
+      },
+
+      exportCsv() {
+        const rows = getFilteredTeacherRows();
+        const header = ["Student", "Set", "Mode", "Latest Score", "Best Score (%)", "Attempts", "Last Submitted"];
+        const csvRows = rows.map(r => [r.student, r.setTitle, r.mode, r.lastScore, r.bestPct, r.attempts, r.updatedAt]
+          .map(v => `"${String(v).replaceAll('"', '""')}"`).join(","));
+        downloadCsv(`s2_paper3_listening_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(","), ...csvRows].join("\n"));
+      },
+
+      exportSpeakingCsv() {
+        const header = ["Student", "Part A Vocab Practised (out of 25)", "Topic 1", "Topic 2", "Topic 3"];
+        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
+        const csvRows = stuEntries.map(([uid, d]) => {
+          const sp = d.speaking || { practisedVocab: [], notes: {}, practisedTopics: {} };
+          const status = (tid) => sp.practisedTopics?.[tid] ? "Practised" : ((sp.notes?.[tid] || "").trim() ? "Drafted" : "Not Started");
+          return [d.label || uid, (sp.practisedVocab || []).length, status("t1"), status("t2"), status("t3")]
+            .map(v => `"${String(v).replaceAll('"', '""')}"`).join(",");
+        });
+        downloadCsv(`s2_paper4_speaking_${new Date().toISOString().slice(0, 10)}.csv`, [header.join(","), ...csvRows].join("\n"));
+      }
+    };
+
+    function downloadCsv(filename, content) {
+      const blob = new Blob(["\uFEFF" + content], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
