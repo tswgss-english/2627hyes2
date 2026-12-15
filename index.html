@@ -50,9 +50,14 @@
           <p id="header-user-info" class="text-xs text-emerald-200 hidden"></p>
         </div>
       </div>
-      <button id="logout-btn" onclick="app.logout()" class="hidden btn-touch px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs sm:text-sm font-medium">
-        Switch User
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="header-teacher-btn" onclick="app.selectPaper('teacher')" class="hidden btn-touch px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-600 text-xs sm:text-sm font-semibold">
+          👩‍🏫 Teacher Portal
+        </button>
+        <button id="logout-btn" onclick="app.logout()" class="hidden btn-touch px-3 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-xs sm:text-sm font-medium">
+          Switch User
+        </button>
+      </div>
     </div>
   </header>
 
@@ -183,7 +188,6 @@
           <span id="p2-overall-badge" class="px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-200 text-emerald-950">0 / 3 tasks submitted</span>
         </div>
 
-        <!-- 3 Explicit Text-Type Buttons -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <button id="p2-task-btn-0" onclick="app.selectP2Task(0)" class="btn-touch p-3.5 rounded-xl text-left font-bold text-sm bg-emerald-700 text-white">1. Presentation Script</button>
           <button id="p2-task-btn-1" onclick="app.selectP2Task(1)" class="btn-touch p-3.5 rounded-xl text-left font-bold text-sm eye-card text-emerald-900">2. Informal Email</button>
@@ -191,7 +195,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-5 gap-4">
-          <!-- Left: Prompt, Checklist & Sentence Starters -->
           <div class="lg:col-span-2 space-y-4">
             <div id="p2-task-prompt" class="eye-card rounded-2xl p-5 space-y-3"></div>
             <div class="eye-card rounded-2xl p-5 space-y-2.5">
@@ -204,7 +207,6 @@
             </div>
           </div>
 
-          <!-- Right: Writing Box -->
           <div class="lg:col-span-3 eye-card rounded-2xl p-5 flex flex-col justify-between gap-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
@@ -234,10 +236,8 @@
           <button id="tab-practice" onclick="app.switchTab('practice')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white">✍️ Spelling Quiz</button>
           <button id="tab-wordlist" onclick="app.switchTab('wordlist')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">📖 Study List</button>
           <button id="tab-history" onclick="app.switchTab('history')" class="btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">📊 My Progress</button>
-          <button id="tab-teacher" onclick="app.switchTab('teacher')" class="hidden btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900">👩‍🏫 Teacher Tracking</button>
         </div>
 
-        <!-- TAB 1: SPELLING QUIZ -->
         <div id="panel-practice" class="space-y-4">
           <div id="quiz-selector" class="space-y-4">
             <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
@@ -312,7 +312,6 @@
           </div>
         </div>
 
-        <!-- TAB 2: STUDY LIST -->
         <div id="panel-wordlist" class="hidden space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 id="study-list-heading" class="text-lg font-bold text-emerald-950">Study List</h2>
@@ -322,7 +321,6 @@
           <div id="wordlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
 
-        <!-- TAB 3: MY PROGRESS -->
         <div id="panel-history" class="hidden space-y-4">
           <h2 class="text-lg font-bold text-emerald-950">My Paper 3 Spelling Progress</h2>
           <div id="my-weak-words-box" class="eye-card rounded-xl p-4 hidden">
@@ -330,123 +328,6 @@
             <div id="my-weak-words-tags" class="flex flex-wrap gap-2"></div>
           </div>
           <div id="my-history-list" class="space-y-3"></div>
-        </div>
-
-        <!-- TAB 4: TEACHER TRACKING (ALL 4 PAPERS) -->
-        <div id="panel-teacher" class="hidden space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <h2 class="text-lg font-bold text-emerald-950">Teacher Dashboard (All 4 Papers)</h2>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="app.openListEditor()" class="btn-touch px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold">+ New Listening List</button>
-              <button onclick="app.exportCsv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-sm font-semibold">⬇ Export Paper 3 CSV</button>
-            </div>
-          </div>
-
-          <!-- Paper 1 Tracking -->
-          <div class="eye-card rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Paper 1 G.E Progress (8 Sections · 60 Marks)</h3>
-              <button onclick="app.exportP1Csv()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">⬇ Export Paper 1 CSV</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="eye-muted text-emerald-950">
-                  <tr>
-                    <th class="p-2.5">Student</th>
-                    <th class="p-2.5">Sections Done</th>
-                    <th class="p-2.5">Total Best Marks</th>
-                    <th class="p-2.5">Percentage</th>
-                  </tr>
-                </thead>
-                <tbody id="teacher-p1-body" class="divide-y divide-emerald-200"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Paper 2 Writing Tracking -->
-          <div class="eye-card rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Paper 2 Writing Progress (250 Words)</h3>
-              <button onclick="app.exportP2Csv()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">⬇ Export Paper 2 CSV</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="eye-muted text-emerald-950">
-                  <tr>
-                    <th class="p-2.5">Student</th>
-                    <th class="p-2.5">1. Presentation Script</th>
-                    <th class="p-2.5">2. Informal Email</th>
-                    <th class="p-2.5">3. Leaflet</th>
-                  </tr>
-                </thead>
-                <tbody id="teacher-p2-body" class="divide-y divide-emerald-200"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Paper 4 Speaking Tracking -->
-          <div class="eye-card rounded-xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-sm font-bold text-emerald-950">Paper 4 Speaking Progress</h3>
-              <button onclick="app.exportSpeakingCsv()" class="px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold">⬇ Export Speaking CSV</button>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left text-xs sm:text-sm">
-                <thead class="eye-muted text-emerald-950">
-                  <tr>
-                    <th class="p-2.5">Student</th>
-                    <th class="p-2.5">Part A Vocab</th>
-                    <th class="p-2.5">Topic 1</th>
-                    <th class="p-2.5">Topic 2</th>
-                    <th class="p-2.5">Topic 3</th>
-                  </tr>
-                </thead>
-                <tbody id="teacher-speaking-body" class="divide-y divide-emerald-200"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Paper 3 Word Lists & Tracking -->
-          <div class="eye-card rounded-xl p-4 space-y-3">
-            <h3 class="text-sm font-bold text-emerald-950">Manage Paper 3 Listening Word Lists</h3>
-            <div id="teacher-wordlists" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
-
-          <div class="eye-card rounded-xl p-4 flex flex-wrap gap-3 items-end">
-            <div class="flex-1 min-w-[160px]">
-              <label class="block text-xs font-semibold mb-1">Filter Student ID / Class</label>
-              <input id="filter-student" oninput="app.renderTeacherDashboard()" type="text"
-                class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm" placeholder="e.g. 2A" />
-            </div>
-            <div class="flex-1 min-w-[180px]">
-              <label class="block text-xs font-semibold mb-1">Filter Paper 3 Set</label>
-              <select id="filter-set" onchange="app.renderTeacherDashboard()" class="w-full px-3 py-2 rounded-lg border border-emerald-300 bg-white text-sm"></select>
-            </div>
-          </div>
-
-          <div id="teacher-stats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
-
-          <div class="eye-card rounded-xl p-4 space-y-2">
-            <h3 class="text-sm font-bold text-rose-900">Top Misspelled Words Across Class (Paper 3)</h3>
-            <div id="teacher-hardest-words" class="flex flex-wrap gap-2 text-xs"></div>
-          </div>
-
-          <div class="eye-card rounded-xl overflow-x-auto">
-            <table class="w-full text-left text-sm">
-              <thead class="eye-muted text-emerald-950">
-                <tr>
-                  <th class="p-3">Student</th>
-                  <th class="p-3">Set</th>
-                  <th class="p-3">Mode</th>
-                  <th class="p-3">Latest Score</th>
-                  <th class="p-3">Best Score</th>
-                  <th class="p-3">Attempts</th>
-                  <th class="p-3">Last Submitted</th>
-                </tr>
-              </thead>
-              <tbody id="teacher-table-body" class="divide-y divide-emerald-200"></tbody>
-            </table>
-          </div>
         </div>
       </div>
 
@@ -549,6 +430,135 @@
         </div>
       </div>
 
+      <!-- =====================================================================
+           DEDICATED TEACHER PORTAL (PAPER I, II, III, IV)
+           ===================================================================== -->
+      <div id="paper-teacher-workspace" class="hidden space-y-5">
+        <div class="eye-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-teal-800">Teacher Management & Tracking</p>
+            <h2 class="text-lg sm:text-xl font-bold text-emerald-950">Teacher Portal (Papers I–IV)</h2>
+          </div>
+          <input id="teacher-class-filter" oninput="app.renderTeacherDashboard()" type="text"
+            class="px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-sm w-full sm:w-56"
+            placeholder="Filter Class / ID (e.g. 2A)" />
+        </div>
+
+        <!-- 4 Paper Portal Tabs -->
+        <div class="eye-muted p-1.5 rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <button id="tp-tab-p1" onclick="app.switchTeacherTab('p1')" class="btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm bg-emerald-700 text-white">Paper I G.E</button>
+          <button id="tp-tab-p2" onclick="app.switchTeacherTab('p2')" class="btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm text-emerald-900">Paper II Writing</button>
+          <button id="tp-tab-p3" onclick="app.switchTeacherTab('p3')" class="btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm text-emerald-900">Paper III Listening</button>
+          <button id="tp-tab-p4" onclick="app.switchTeacherTab('p4')" class="btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm text-emerald-900">Paper IV Speaking</button>
+        </div>
+
+        <!-- TEACHER PORTAL: PAPER I -->
+        <div id="tp-panel-p1" class="eye-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-emerald-950">Paper I G.E Tracking (8 Sections · 60 Marks)</h3>
+            <button onclick="app.exportP1Csv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">⬇ Export Paper I CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="eye-muted text-emerald-950">
+                <tr>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">Sections Done</th>
+                  <th class="p-3">Total Best Marks</th>
+                  <th class="p-3">Percentage</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-p1-body" class="divide-y divide-emerald-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEACHER PORTAL: PAPER II -->
+        <div id="tp-panel-p2" class="hidden eye-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-emerald-950">Paper II Writing Tracking (250 Words)</h3>
+            <button onclick="app.exportP2Csv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">⬇ Export Paper II CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="eye-muted text-emerald-950">
+                <tr>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">1. Presentation Script</th>
+                  <th class="p-3">2. Informal Email</th>
+                  <th class="p-3">3. Leaflet</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-p2-body" class="divide-y divide-emerald-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEACHER PORTAL: PAPER III -->
+        <div id="tp-panel-p3" class="hidden space-y-4">
+          <div class="eye-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-base text-emerald-950">Manage Paper III Listening Word Lists</h3>
+              <div class="flex gap-2">
+                <button onclick="app.openListEditor()" class="btn-touch px-4 py-2 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs sm:text-sm font-semibold">+ New Word List</button>
+                <button onclick="app.exportCsv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">⬇ Export Paper III CSV</button>
+              </div>
+            </div>
+            <div id="teacher-wordlists" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+          <div id="teacher-stats" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+
+          <div class="eye-card rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-rose-900">Top Misspelled Words Across Class (Paper III)</h3>
+            <div id="teacher-hardest-words" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+
+          <div class="eye-card rounded-xl overflow-x-auto">
+            <div class="p-3 border-b border-emerald-200 flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-emerald-900">Filter Set:</span>
+              <select id="filter-set" onchange="app.renderTeacherDashboard()" class="px-3 py-1.5 rounded-lg border border-emerald-300 bg-white text-xs"></select>
+            </div>
+            <table class="w-full text-left text-sm">
+              <thead class="eye-muted text-emerald-950">
+                <tr>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">Set</th>
+                  <th class="p-3">Mode</th>
+                  <th class="p-3">Latest Score</th>
+                  <th class="p-3">Best Score</th>
+                  <th class="p-3">Attempts</th>
+                  <th class="p-3">Last Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body" class="divide-y divide-emerald-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TEACHER PORTAL: PAPER IV -->
+        <div id="tp-panel-p4" class="hidden eye-card rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-bold text-base text-emerald-950">Paper IV Speaking Tracking</h3>
+            <button onclick="app.exportSpeakingCsv()" class="btn-touch px-4 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs sm:text-sm font-semibold">⬇ Export Paper IV CSV</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead class="eye-muted text-emerald-950">
+                <tr>
+                  <th class="p-3">Student</th>
+                  <th class="p-3">Part A Vocab (25)</th>
+                  <th class="p-3">Topic 1 Card</th>
+                  <th class="p-3">Topic 2 Card</th>
+                  <th class="p-3">Topic 3 Card</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-speaking-body" class="divide-y divide-emerald-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
     </section>
   </main>
 
@@ -556,7 +566,7 @@
   <div id="list-modal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-4">
     <div class="eye-card w-full max-w-lg rounded-2xl p-5 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-emerald-950">Create / Edit Paper 3 Word List</h3>
+        <h3 class="text-lg font-bold text-emerald-950">Create / Edit Paper III Word List</h3>
         <button onclick="app.closeListEditor()" class="btn-touch px-3 py-1 rounded-lg eye-muted font-bold">✕</button>
       </div>
       <form onsubmit="app.saveWordList(event)" class="space-y-3">
@@ -591,9 +601,6 @@
   <script>
     const TEACHER_PW = "1234";
 
-    // =========================================================================
-    // PAPER 1 G.E DATA
-    // =========================================================================
     const P1_SECTIONS = [
       {
         id: "vocab1", tag: "Section II · Vocab 1", title: "Unit 4 Sentences (5 marks)",
@@ -662,13 +669,9 @@
       }
     ];
 
-    // =========================================================================
-    // PAPER 2 WRITING DATA (250 WORDS · EXPLICIT TEXT-TYPES)
-    // =========================================================================
     const P2_TASKS = [
       {
-        id: "w1",
-        textType: "Presentation Script",
+        id: "w1", textType: "Presentation Script",
         title: "1. Presentation Script — Managing Exam Stress (250 words)",
         prompt: "Write a presentation script of about 250 words on how Hong Kong teenagers can manage exam stress. Start with a greeting and an engaging question, describe the common problems students face, explain how stress affects health, and suggest three practical ways to stay calm and healthy during exam week.",
         checklist: [
@@ -687,8 +690,7 @@
         ]
       },
       {
-        id: "w2",
-        textType: "Informal Email",
+        id: "w2", textType: "Informal Email",
         title: "2. Informal Email — An Exciting Upcoming Trip (250 words)",
         prompt: "Write an informal email of about 250 words to your cousin to share your family's 3-day trip to Taipei next month. Include a Subject line, greeting, who is going, flight and hotel details, your day-by-day sightseeing itinerary, a fun weekend activity, and a friendly sign-off.",
         checklist: [
@@ -707,8 +709,7 @@
         ]
       },
       {
-        id: "w3",
-        textType: "Leaflet",
+        id: "w3", textType: "Leaflet",
         title: "3. Leaflet — Tin Shui Wai Eco-Hub (250 words)",
         prompt: "Write a leaflet of about 250 words to promote a brand-new Eco-Hub opening in Tin Shui Wai. Include an eye-catching headline, clear subheadings (e.g. Shopping, Dining, Entertainment, Promotions), comparative and superlative adjectives, a membership offer, and a strong closing invitation.",
         checklist: [
@@ -787,37 +788,20 @@
       "To sum up, we have decided to..."
     ];
 
-    const STORAGE_KEY = "tswgss_s2_revision_portal_v8";
+    const STORAGE_KEY = "tswgss_s2_revision_portal_clean_v1";
 
     function loadDb() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) { try { return JSON.parse(raw); } catch (_) {} }
-      const seed = {
+      const cleanDb = {
         activeListId: "s2_paper3_2026",
         wordLists: {
           s2_paper3_2026: { id: "s2_paper3_2026", title: "2026-27 S.2 Paper 3 Revision Guide", words: DEFAULT_36_WORDS }
         },
-        students: {
-          "2A01": {
-            label: "2A01",
-            p1: { vocab2: { best: 5, total: 5 }, usageD: { best: 7, total: 8 } },
-            p2: {},
-            missedWords: { "accommodation": 2, "boutique": 1, "florists’": 2 },
-            sets: { part1: { setTitle: "Part 1 (No. 1–12)", lastScore: 10, total: 12, lastPct: 83, bestPct: 83, attempts: 2, lastMode: "practice", updatedAtStr: "Sample record" } },
-            speaking: { practisedVocab: ["souvenirs", "teamwork", "unforgettable"], notes: { t1: "- Less air pollution\n- Wear helmet" }, practisedTopics: { t1: true } }
-          },
-          "2B02": {
-            label: "2B02",
-            p1: { vocab1: { best: 4, total: 5 }, proofread: { best: 8, total: 10 } },
-            p2: {},
-            missedWords: { "accommodation": 1, "jewellery shop": 2 },
-            sets: { part1: { setTitle: "Part 1 (No. 1–12)", lastScore: 11, total: 12, lastPct: 92, bestPct: 92, attempts: 1, lastMode: "exam", updatedAtStr: "Sample record" } },
-            speaking: { practisedVocab: ["culture", "festive", "creativity"], notes: { t2: "- Rice, canned food" }, practisedTopics: { t2: true } }
-          }
-        }
+        students: {}
       };
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
-      return seed;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanDb));
+      return cleanDb;
     }
 
     function saveDb(dbObj) { localStorage.setItem(STORAGE_KEY, JSON.stringify(dbObj)); }
@@ -927,10 +911,10 @@
       document.getElementById("view-login").classList.add("hidden");
       document.getElementById("view-app").classList.remove("hidden");
       document.getElementById("logout-btn").classList.remove("hidden");
+      document.getElementById("header-teacher-btn").classList.toggle("hidden", !isTeacher);
       const info = document.getElementById("header-user-info");
       info.textContent = isTeacher ? "TEACHER" : `Student: ${userId}`;
       info.classList.remove("hidden");
-      document.getElementById("tab-teacher").classList.toggle("hidden", !isTeacher);
 
       populateSetFilter();
       renderP1Grid();
@@ -943,8 +927,8 @@
       app.selectP4Topic(0);
       if (isTeacher) {
         renderTeacherDashboard();
-        app.selectPaper("p3");
-        app.switchTab("teacher");
+        app.selectPaper("teacher");
+        app.switchTeacherTab("p1");
       } else {
         app.selectPaper("p1");
       }
@@ -1124,13 +1108,18 @@
       sel.value = cur;
     }
 
+    function getFilteredStudentEntries() {
+      const q = (document.getElementById("teacher-class-filter")?.value || "").trim().toLowerCase();
+      return Object.entries(state.db.students || {})
+        .filter(([uid, d]) => !q || (d.label || uid).toLowerCase().includes(q))
+        .sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
     function getFilteredTeacherRows() {
-      const stuFilter = (document.getElementById("filter-student")?.value || "").trim().toLowerCase();
       const setFilter = document.getElementById("filter-set")?.value || "";
       const rows = [];
-      Object.entries(state.db.students || {}).forEach(([uid, d]) => {
+      getFilteredStudentEntries().forEach(([uid, d]) => {
         const label = d.label || uid.toUpperCase();
-        if (stuFilter && !label.toLowerCase().includes(stuFilter)) return;
         Object.entries(d.sets || {}).forEach(([setId, rec]) => {
           if (setFilter && setId !== setFilter) return;
           rows.push({
@@ -1145,16 +1134,16 @@
 
     function renderTeacherDashboard() {
       renderTeacherWordLists();
-      const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
+      const stuEntries = getFilteredStudentEntries();
 
-      // Paper 1 Table
+      // Paper I Table
       document.getElementById("teacher-p1-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
         const p1 = d.p1 || {};
         const marks = Object.values(p1).reduce((s, r) => s + (r.best || 0), 0);
-        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${Object.keys(p1).length} / ${P1_SECTIONS.length}</td><td class="p-2.5 font-bold text-emerald-800">${marks} / 60</td><td class="p-2.5">${Math.round((marks / 60) * 100)}%</td></tr>`;
-      }).join("") : `<tr><td colspan="4" class="p-4 text-center text-emerald-800">—</td></tr>`;
+        return `<tr><td class="p-3 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-3">${Object.keys(p1).length} / ${P1_SECTIONS.length}</td><td class="p-3 font-bold text-emerald-800">${marks} / 60</td><td class="p-3">${Math.round((marks / 60) * 100)}%</td></tr>`;
+      }).join("") : `<tr><td colspan="4" class="p-6 text-center text-emerald-800">No student records yet.</td></tr>`;
 
-      // Paper 2 Writing Table
+      // Paper II Table
       document.getElementById("teacher-p2-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
         const p2 = d.p2 || {};
         const cell = (wid) => {
@@ -1163,40 +1152,39 @@
           const tag = rec.submitted ? `<span class="text-emerald-700 font-bold">✓ ${rec.words}w</span>` : `<span class="text-amber-700 font-semibold">Draft ${rec.words}w</span>`;
           return `${tag} <button onclick="app.readStudentWriting('${escapeHtml(uid)}','${wid}')" class="ml-1 underline text-teal-800 text-xs font-semibold">Read</button>`;
         };
-        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${cell("w1")}</td><td class="p-2.5">${cell("w2")}</td><td class="p-2.5">${cell("w3")}</td></tr>`;
-      }).join("") : `<tr><td colspan="4" class="p-4 text-center text-emerald-800">—</td></tr>`;
+        return `<tr><td class="p-3 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-3">${cell("w1")}</td><td class="p-3">${cell("w2")}</td><td class="p-3">${cell("w3")}</td></tr>`;
+      }).join("") : `<tr><td colspan="4" class="p-6 text-center text-emerald-800">No student records yet.</td></tr>`;
 
-      // Paper 4 Speaking Table
+      // Paper IV Table
       document.getElementById("teacher-speaking-body").innerHTML = stuEntries.length ? stuEntries.map(([uid, d]) => {
         const sp = d.speaking || { practisedVocab: [], notes: {}, practisedTopics: {} };
         const topicCell = (tid) => sp.practisedTopics?.[tid]
           ? `<span class="text-emerald-700 font-bold">✓ Practised</span>`
           : ((sp.notes?.[tid] || "").trim() ? `<span class="text-amber-700 font-semibold">Drafted</span>` : `<span class="text-emerald-800/40">—</span>`);
-        return `<tr><td class="p-2.5 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-2.5">${(sp.practisedVocab || []).length} / ${P4_VOCAB.length}</td><td class="p-2.5">${topicCell("t1")}</td><td class="p-2.5">${topicCell("t2")}</td><td class="p-2.5">${topicCell("t3")}</td></tr>`;
-      }).join("") : `<tr><td colspan="5" class="p-4 text-center text-emerald-800">—</td></tr>`;
+        return `<tr><td class="p-3 font-semibold">${escapeHtml(d.label || uid)}</td><td class="p-3">${(sp.practisedVocab || []).length} / ${P4_VOCAB.length}</td><td class="p-3">${topicCell("t1")}</td><td class="p-3">${topicCell("t2")}</td><td class="p-3">${topicCell("t3")}</td></tr>`;
+      }).join("") : `<tr><td colspan="5" class="p-6 text-center text-emerald-800">No student records yet.</td></tr>`;
 
-      // Paper 3 Listening Table
+      // Paper III Table
       const rows = getFilteredTeacherRows();
       const uniqueStudents = new Set(rows.map(r => r.student)).size;
       const avgBest = rows.length ? Math.round(rows.reduce((s, r) => s + r.bestPct, 0) / rows.length) : 0;
 
       document.getElementById("teacher-stats").innerHTML = `
-        <div class="eye-card rounded-xl p-4"><div class="text-xs text-emerald-800">Active Students (Paper 3)</div><div class="text-2xl font-bold text-emerald-950">${uniqueStudents}</div></div>
+        <div class="eye-card rounded-xl p-4"><div class="text-xs text-emerald-800">Active Students (Paper III)</div><div class="text-2xl font-bold text-emerald-950">${uniqueStudents}</div></div>
         <div class="eye-card rounded-xl p-4"><div class="text-xs text-emerald-800">Completed Sets</div><div class="text-2xl font-bold text-emerald-950">${rows.length}</div></div>
         <div class="eye-card rounded-xl p-4 col-span-2 sm:col-span-1"><div class="text-xs text-emerald-800">Average Best Score</div><div class="text-2xl font-bold text-teal-800">${avgBest}%</div></div>
       `;
 
       const wordCounts = {};
-      Object.values(state.db.students || {}).forEach(d => {
+      stuEntries.forEach(([, d]) => {
         Object.entries(d.missedWords || {}).forEach(([term, cnt]) => { if (cnt > 0) wordCounts[term] = (wordCounts[term] || 0) + cnt; });
       });
       const topHard = Object.entries(wordCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
       document.getElementById("teacher-hardest-words").innerHTML = topHard.length
         ? topHard.map(([term, cnt]) => `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-900 font-semibold">${escapeHtml(term)} (${cnt})</span>`).join("")
-        : `<span class="text-emerald-800">—</span>`;
+        : `<span class="text-emerald-800">No misspelled words recorded yet.</span>`;
 
-      const tbody = document.getElementById("teacher-table-body");
-      tbody.innerHTML = rows.length ? rows.map(r => `
+      document.getElementById("teacher-table-body").innerHTML = rows.length ? rows.map(r => `
         <tr class="hover:bg-emerald-50">
           <td class="p-3 font-semibold">${escapeHtml(r.student)}</td>
           <td class="p-3">${escapeHtml(r.setTitle)}</td>
@@ -1206,7 +1194,7 @@
           <td class="p-3">${r.attempts}</td>
           <td class="p-3 text-xs text-emerald-800">${escapeHtml(r.updatedAt)}</td>
         </tr>
-      `).join("") : `<tr><td colspan="7" class="p-6 text-center text-emerald-800 text-sm">—</td></tr>`;
+      `).join("") : `<tr><td colspan="7" class="p-6 text-center text-emerald-800 text-sm">No student records yet.</td></tr>`;
     }
 
     function loadQuestionUI() {
@@ -1246,6 +1234,20 @@
         document.getElementById("paper-p2-workspace").classList.toggle("hidden", paperId !== "p2");
         document.getElementById("paper-p3-workspace").classList.toggle("hidden", paperId !== "p3");
         document.getElementById("paper-p4-workspace").classList.toggle("hidden", paperId !== "p4");
+        document.getElementById("paper-teacher-workspace").classList.toggle("hidden", paperId !== "teacher");
+        if (paperId === "teacher") renderTeacherDashboard();
+      },
+
+      switchTeacherTab(tab) {
+        ["p1", "p2", "p3", "p4"].forEach(k => {
+          const btn = document.getElementById(`tp-tab-${k}`);
+          const panel = document.getElementById(`tp-panel-${k}`);
+          const active = k === tab;
+          btn.className = active
+            ? "btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm bg-emerald-700 text-white"
+            : "btn-touch px-3 py-2 rounded-lg font-semibold text-xs sm:text-sm text-emerald-900 hover:bg-emerald-200/60";
+          panel.classList.toggle("hidden", !active);
+        });
       },
 
       // --- PAPER 1 ACTIONS ---
@@ -1499,7 +1501,7 @@
         document.getElementById("teacher-login-form").classList.toggle("hidden", !state.showingTeacherLogin);
         document.getElementById("login-error").classList.add("hidden");
         document.getElementById("login-subtitle").textContent = state.showingTeacherLogin
-          ? "Sign in to view class scores and manage word lists."
+          ? "Sign in to access the Teacher Portal for Papers I–IV."
           : "Enter your Class and Class Number to start. No password needed.";
         document.getElementById("toggle-teacher-btn").textContent = state.showingTeacherLogin ? "← Back to Student Login" : "👩‍🏫 Teacher Login →";
       },
@@ -1538,22 +1540,20 @@
         document.getElementById("view-login").classList.remove("hidden");
         document.getElementById("view-app").classList.add("hidden");
         document.getElementById("logout-btn").classList.add("hidden");
+        document.getElementById("header-teacher-btn").classList.add("hidden");
         document.getElementById("header-user-info").classList.add("hidden");
       },
 
       switchTab(tab) {
         window.speechSynthesis?.cancel();
-        ["practice", "wordlist", "history", "teacher"].forEach(k => {
+        ["practice", "wordlist", "history"].forEach(k => {
           const btn = document.getElementById(`tab-${k}`);
           const panel = document.getElementById(`panel-${k}`);
           const active = k === tab;
-          if (btn) {
-            btn.className = active
-              ? "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white"
-              : "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900 hover:bg-emerald-200/60";
-            if (k === "teacher" && !state.isTeacher) btn.classList.add("hidden");
-          }
-          if (panel) panel.classList.toggle("hidden", !active);
+          btn.className = active
+            ? "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm bg-emerald-700 text-white"
+            : "btn-touch flex-1 px-3 py-2 rounded-lg font-semibold text-sm text-emerald-900 hover:bg-emerald-200/60";
+          panel.classList.toggle("hidden", !active);
         });
       },
 
@@ -1759,8 +1759,7 @@
 
       exportP1Csv() {
         const header = ["Student", "Sections Done", "Total Best Marks (out of 60)", "Percentage (%)"];
-        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
-        const csvRows = stuEntries.map(([uid, d]) => {
+        const csvRows = getFilteredStudentEntries().map(([uid, d]) => {
           const p1 = d.p1 || {};
           const marks = Object.values(p1).reduce((s, r) => s + (r.best || 0), 0);
           return [d.label || uid, Object.keys(p1).length, marks, Math.round((marks / 60) * 100)]
@@ -1771,8 +1770,7 @@
 
       exportP2Csv() {
         const header = ["Student", "Presentation Script Words", "Presentation Script Status", "Informal Email Words", "Informal Email Status", "Leaflet Words", "Leaflet Status"];
-        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
-        const csvRows = stuEntries.map(([uid, d]) => {
+        const csvRows = getFilteredStudentEntries().map(([uid, d]) => {
           const p2 = d.p2 || {};
           const info = (id) => [p2[id]?.words || 0, p2[id]?.submitted ? "Submitted" : (p2[id]?.text ? "Draft" : "Not Started")];
           return [d.label || uid, ...info("w1"), ...info("w2"), ...info("w3")]
@@ -1791,8 +1789,7 @@
 
       exportSpeakingCsv() {
         const header = ["Student", "Part A Vocab Practised (out of 25)", "Topic 1", "Topic 2", "Topic 3"];
-        const stuEntries = Object.entries(state.db.students || {}).sort((a, b) => a[0].localeCompare(b[0]));
-        const csvRows = stuEntries.map(([uid, d]) => {
+        const csvRows = getFilteredStudentEntries().map(([uid, d]) => {
           const sp = d.speaking || { practisedVocab: [], notes: {}, practisedTopics: {} };
           const status = (tid) => sp.practisedTopics?.[tid] ? "Practised" : ((sp.notes?.[tid] || "").trim() ? "Drafted" : "Not Started");
           return [d.label || uid, (sp.practisedVocab || []).length, status("t1"), status("t2"), status("t3")]
